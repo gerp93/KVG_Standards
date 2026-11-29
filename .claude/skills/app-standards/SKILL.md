@@ -132,6 +132,7 @@ user can see it, not just dropped into the README and forgotten.
   - **GitHub repo social preview** (optional, manual) — Settings → General
     → Social preview. Not scriptable via git; a human uploads it once. Skip
     for repos with no public-facing purpose.
+- **Web page served?** Then the icon script also emits the web identity files: see "Web app identity" below.
 - **Violation to flag:** a desktop GUI app/plugin repo with no
   `assets/logo.png` (or equivalent) at all.
 - **Violation to flag:** a logo present in only one surface (e.g. README
@@ -140,6 +141,17 @@ user can see it, not just dropped into the README and forgotten.
 - **Violation to flag:** icon files hand-exported/hand-copied per size
   instead of generated from the one source mark by a checked-in script —
   same drift risk as a hand-rolled theme palette.
+
+## Web app identity
+
+Source of truth: [`web-app-identity.md`](https://github.com/gerp93/KVG_Standards/blob/main/web-app-identity.md).
+Applies to any app that serves a web page to a browser or phone (hub, dashboard, game lobby, headless build,
+Electron web mode). Required, served without sign-in: opaque 180x180 `apple-touch-icon`, `manifest.webmanifest`
+(192/512 + maskable), favicon, iOS meta tags (`apple-mobile-web-app-title`, `theme-color`, viewport), one app name,
+all generated from `assets/logo.png` by the icon script, plus a test; after an icon change the home-screen
+shortcut must be removed and re-added. Add it to the audit workflow's checks for any app that serves a page.
+- **Violation to flag:** a web-serving app missing any of these (it counts against M1 in 1.0 readiness).
+- **Not a violation:** desktop-only UIs and loopback-only helper servers: report `N/A, no web UI`.
 
 ## Release notes
 

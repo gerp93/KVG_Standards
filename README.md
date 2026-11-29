@@ -153,6 +153,13 @@ branding" checklist for the full per-surface breakdown. Sweeper
 implementations; `release-python-gui.yml`'s `icon_path` input embeds the
 generated icon into PyInstaller-built executables.
 
+## Web app identity
+
+Apps that serve a web page (hub, dashboard, game lobby, including headless builds and Electron web modes) ship an
+`apple-touch-icon`, a web manifest, a favicon and the iOS meta tags, generated from `assets/logo.png` and served
+without sign-in. See [`web-app-identity.md`](web-app-identity.md), which also holds the 2026-11-29 audit of which
+apps are missing it.
+
 ## Release notes
 
 Every `release-*.yml` build variant prepends install instructions to the

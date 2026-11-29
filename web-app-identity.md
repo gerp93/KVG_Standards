@@ -65,25 +65,23 @@ in the repo's `REPO_SCOPE.md` row rather than leaving it blank.
 }
 ```
 
-## Generating the files (Node + `sharp`, the same tool as `scripts/generate-icons.js`)
+## Generating the files and the test (templates, tested)
 
-Add to the repo's existing icon script (output into the folder the web server serves as its root, e.g. Vite's
-`public/`). `BG` is the app's solid brand colour:
+Copy both from [`templates/web-app-identity/`](templates/web-app-identity) into the app's `scripts/` and add npm scripts:
 
-```js
-const BG = { r: 8, g: 29, b: 70, alpha: 1 };
-const logo = (size, pct) => sharp(SRC).resize(Math.round(size * pct), Math.round(size * pct), { fit: 'contain', background: { ...BG, alpha: 0 } })
-  .toBuffer().then((buf) => sharp({ create: { width: size, height: size, channels: 3, background: BG } })
-    .composite([{ input: buf, gravity: 'centre' }]).png());          // flattened: no alpha
-await (await logo(180, 0.72)).toFile('public/apple-touch-icon.png');
-await (await logo(192, 0.80)).toFile('public/icons/icon-192.png');
-await (await logo(512, 0.80)).toFile('public/icons/icon-512.png');
-await (await logo(512, 0.58)).toFile('public/icons/icon-maskable-512.png');   // safe zone
-await (await logo(32, 0.90)).toFile('public/icons/favicon-32.png');
-// favicon.ico: sharp cannot write .ico; wrap the 32px PNG in a one-image ICO container (or use `png-to-ico`).
-```
+- `generate-web-icons.js`: Node + `sharp`. Reads `assets/logo.png`, writes `apple-touch-icon.png` (180, flattened onto the
+  brand colour, 3 channels so no alpha), `icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (artwork inside the
+  safe zone), `icons/favicon-32.png`, a multi-size `favicon.ico` (PNG-in-ICO) and `manifest.webmanifest`, into `--out`
+  (default `public/`, the folder the server serves as root). Flags: `--logo`, `--out`, `--bg "#rrggbb"`, `--name`, `--short`.
+  Run it from the repo's `npm run icons`, or fold it into the existing `scripts/generate-icons.js`.
+- `web-app-identity.test.js`: `node --test`; checks the head links exist, the apple-touch-icon is 180x180 with
+  `hasAlpha === false`, the manifest fields and the 192/512/maskable icons at their sizes, the favicon, the iOS meta tags
+  and that `apple-mobile-web-app-title` equals the manifest name. `WEB_ROOT` and `HEAD_HTML` point it at the served folder and the page
+  with the head. The "served without sign-in" rule is tested in the app's own server tests (request the links with no
+  session, expect 200).
 
-(Illustrative: run it once against the app's logo and look at the result before committing.)
+Both were run against FileShuttle's logo on 2026-11-29 (5/5 tests pass). For Python apps use the same sizes with Pillow
+(`Image.new('RGB', ...)` and paste the logo, which keeps the result opaque).
 
 ## Stacks
 

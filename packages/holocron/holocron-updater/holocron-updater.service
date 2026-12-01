@@ -1,0 +1,27 @@
+[Unit]
+Description=Install published releases of opted-in apps (Holocron updater)
+Documentation=https://github.com/gerp93/KVG_Standards/blob/main/holocron-auto-install.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Root, because apt-get and dpkg need it. The script only talks outbound HTTPS to GitHub and to loopback.
+ExecStart=/usr/bin/python3 /usr/local/lib/holocron-updater/holocron_updater.py
+TimeoutStartSec=1h
+MemoryMax=512M
+
+# Hardening that does not break apt/dpkg:
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+# Left out on purpose, because dpkg and maintainer scripts need them:
+#   ProtectSystem=      dpkg writes /usr, /etc and /var, and a package may write anywhere.
+#   PrivateDevices=     maintainer scripts may touch /dev.
+#   ProtectKernel*=     postinst scripts may call sysctl or load modules.
+#   CapabilityBoundingSet= / SystemCallFilter=  maintainer scripts create users and change owners.
+#   RestrictAddressFamilies=  systemctl talks to systemd over a unix socket, apt over the network.

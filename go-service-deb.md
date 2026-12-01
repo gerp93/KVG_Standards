@@ -73,4 +73,5 @@ server from anywhere. It is allowed only in this shape, which kvg-mcp-gateway fo
 ## Not covered (yet)
 
 - arm64, signing and an apt repository (bring the design here first).
-- Automatic updates: upgrades are `sudo apt install ./new.deb`.
+- Automatic updates by default: upgrades are `sudo apt install ./new.deb`. A service that runs on the Holocron can opt in to
+  installing its own releases, with a health check and rollback: see [`holocron-auto-install.md`](holocron-auto-install.md).

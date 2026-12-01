@@ -9,7 +9,7 @@ Source of truth: [gerp93/KVG_Standards](https://github.com/gerp93/KVG_Standards)
 This skill is a checklist, not a copy of the standard — always defer to that
 repo's current `README.md` / `themes-versioning.md` /
 `update-check-versioning.md` / `licensing.md` / `db-location-versioning.md`
-/ `electron-menu.md` / `secrets.md` / `game-repos.md` / `deb-packaging.md` / `node-service-deb.md` / `go-service-deb.md` / `.github/workflows/` over anything
+/ `electron-menu.md` / `secrets.md` / `game-repos.md` / `deb-packaging.md` / `node-service-deb.md` / `go-service-deb.md` / `holocron-auto-install.md` / `.github/workflows/` over anything
 cached here.
 
 ## Docs must point back here
@@ -398,6 +398,25 @@ Applies to a headless Go service that installs on Debian/Ubuntu. Source of truth
 - **Violation to flag:** a Go server `.deb` or binary made outside `release-go-deb.yml`, a unit with no
   `MemoryMax=`, a second internet-facing service on the same box, or a gateway tool that changes something without
   the prepare/confirm pair.
+
+## Holocron auto-install (opt-in)
+
+Applies **only** to a repo that ships a server `.deb` (Go, Node or scripts) meant for the Holocron, the house server,
+and whose owner wants its releases to install themselves. It is optional: manual `sudo apt install ./new.deb` stays the
+default, and a repo that does not opt in is never a violation. Source of truth:
+[`holocron-auto-install.md`](https://github.com/gerp93/KVG_Standards/blob/main/holocron-auto-install.md).
+
+- A `holocron` job calling `release-holocron-manifest.yml` in **both** `auto-release.yml` and `cut-release.yml`,
+  identical inputs, `needs:` the deb job, with `contents: write` only (never `secrets: inherit`).
+- `health_url` is loopback only and the app reports its running version there (`health_version_field`), `units` lists
+  the services that must be active, and an app whose upgrades migrate data lists its data folder in `snapshot_paths`.
+- The box's config line and the token's repo list are the owner's steps on the box; the repo never holds a token, an
+  address of the house, or a deploy key.
+- **Violation to flag:** a push-style deploy into the house (SSH, a self-hosted runner, a tunnel, a deploy key or
+  an address of the box in a workflow), a repo that publishes `holocron.json` by hand instead of through the workflow,
+  or an app opted in whose upgrade needs a conffile replaced (the box keeps its own with `--force-confold`).
+- **Not a violation:** a first install done by hand (always manual), or a repo with no opt-in.
+- **Not covered yet:** signed apt repository, artifact attestations, arm64.
 
 ## Update-check
 

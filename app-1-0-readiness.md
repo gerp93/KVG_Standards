@@ -43,7 +43,7 @@ An app is **ready for 1.0 only if every gate passes.** Seven are
 
 | # | Gate | Pass condition | Data source |
 |---|---|---|---|
-| M1 | Standards | Zero open `app-standards` violations. No `TBD` cells in the app's `REPO_SCOPE.md` row. Electron apps are within **1 major** of `npm view electron version` (stricter than the "couple of majors" rule in `electron-versioning.md`). | repo files |
+| M1 | Standards | Zero open `app-standards` violations (including [`web-app-identity.md`](web-app-identity.md) for an app that serves a web page). No `TBD` cells in the app's `REPO_SCOPE.md` row. Electron apps are within **1 major** of `npm view electron version` (stricter than the "couple of majors" rule in `electron-versioning.md`). | repo files |
 | M2 | Age | First tagged release is at least **90 days** old. | releases/tags API |
 | M3 | Compatibility freeze | In the last **60 days**: no commit marked breaking (`type!:` or a `BREAKING CHANGE` footer), and no change to the declared compat-surface paths other than *adding* new migration files. | git log |
 | M4 | Tests in CI | A workflow that runs the app's automated tests runs on push/PR, is green on the default-branch head, and at least **90%** of its runs in the last 30 days were green. | Actions API |

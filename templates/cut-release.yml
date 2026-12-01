@@ -72,6 +72,7 @@ jobs:
     #   release-electron.yml    (Electron)
     #   release-flet.yml        (Flet)
     #   release-streamdeck.yml  (Elgato Stream Deck plugin)
+    #   release-python-mcp.yml  (uv Python package, no GUI: MCP server/CLI; needs package_name)
     #   release-claude-plugin.yml (Claude Code plugin/mod — no build artifact; needs plugin_name)
     #   release-godot.yml       (Godot desktop game — GDScript only, no C#/.NET)
     #   release-avalonia.yml    (Avalonia/.NET desktop app — Velopack; needs app_name, project_path, exe_name)
@@ -81,5 +82,8 @@ jobs:
       # TODO 2: fill in this build variant's other required inputs, e.g.:
       # app_name: MyApp
       # entry_point: gui.py
+      # Run the repo's tests before anything is built or published (opt-in; empty skips them).
+      # Most variants take test_command (a shell command, e.g. npm test); Avalonia takes test_path.
+      # test_command: npm test
     permissions:
       contents: write

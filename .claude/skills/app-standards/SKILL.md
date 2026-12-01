@@ -9,7 +9,7 @@ Source of truth: [gerp93/KVG_Standards](https://github.com/gerp93/KVG_Standards)
 This skill is a checklist, not a copy of the standard — always defer to that
 repo's current `README.md` / `themes-versioning.md` /
 `update-check-versioning.md` / `licensing.md` / `db-location-versioning.md`
-/ `electron-menu.md` / `secrets.md` / `game-repos.md` / `.github/workflows/` over anything
+/ `electron-menu.md` / `secrets.md` / `game-repos.md` / `deb-packaging.md` / `node-service-deb.md` / `go-service-deb.md` / `.github/workflows/` over anything
 cached here.
 
 ## Docs must point back here
@@ -132,6 +132,7 @@ user can see it, not just dropped into the README and forgotten.
   - **GitHub repo social preview** (optional, manual) — Settings → General
     → Social preview. Not scriptable via git; a human uploads it once. Skip
     for repos with no public-facing purpose.
+- **Web page served?** Then the icon script also emits the web identity files: see "Web app identity" below.
 - **Violation to flag:** a desktop GUI app/plugin repo with no
   `assets/logo.png` (or equivalent) at all.
 - **Violation to flag:** a logo present in only one surface (e.g. README
@@ -140,6 +141,17 @@ user can see it, not just dropped into the README and forgotten.
 - **Violation to flag:** icon files hand-exported/hand-copied per size
   instead of generated from the one source mark by a checked-in script —
   same drift risk as a hand-rolled theme palette.
+
+## Web app identity
+
+Source of truth: [`web-app-identity.md`](https://github.com/gerp93/KVG_Standards/blob/main/web-app-identity.md).
+Applies to any app that serves a web page to a browser or phone (hub, dashboard, game lobby, headless build,
+Electron web mode). Required, served without sign-in: opaque 180x180 `apple-touch-icon`, `manifest.webmanifest`
+(192/512 + maskable), favicon, iOS meta tags (`apple-mobile-web-app-title`, `theme-color`, viewport), one app name,
+all generated from `assets/logo.png` by the icon script, plus a test; after an icon change the home-screen
+shortcut must be removed and re-added. Add it to the audit workflow's checks for any app that serves a page.
+- **Violation to flag:** a web-serving app missing any of these (it counts against M1 in 1.0 readiness).
+- **Not a violation:** desktop-only UIs and loopback-only helper servers: report `N/A, no web UI`.
 
 ## Release notes
 
@@ -172,6 +184,8 @@ First classify the repo — the shape of "release" differs by category:
 | Godot game | GDScript project (no C#/.NET), ships a native desktop export end users download | Same as Desktop GUI app/plugin, calling `release-godot.yml` — see `game-repos.md` for the full breakdown (theming and icon generation are not yet covered for this category). |
 | Claude Code plugin / mod | `.claude-plugin/plugin.json`; installed from the repo through a marketplace, no build artifact | **Both** `templates/auto-release.yml` and `templates/cut-release.yml` calling `release-claude-plugin.yml` (needs `plugin_name`), plus `templates/ci-claude-plugin.yml` as `ci.yml`. Omit `version` from the manifest and marketplace entry. Full rules: `claude-plugins.md`. With a companion Electron app in `app/`: the `*-plugin-app.yml` templates instead |
 | Static site engine / niche site | `directory-engine` (Go generator, tag-only release) or a niche repo with `site.yaml` + listings, built by the engine, published not released | Engine: `templates/ci.yml` with `working_directory: .` and `run_tests: true`, plus `templates/cut-tag.yml`. Niche: no release pipeline; `directory-engine validate -strict` in CI. Full rules: `static-sites.md` |
+| Node service shipped as a `.deb` | Headless Node server (hub/worker), no GUI, runs on Debian/Ubuntu and optionally Windows | The desktop job set plus a `node-deb` job in **both** `auto-release.yml` and `cut-release.yml` calling `release-node-deb.yml` (needs `package_name`, `command_name`, `description`, `build_command`, `bundle`), and a `publish: false` call in `ci.yml`. Full rules: `node-service-deb.md` |
+| Go service shipped as a `.deb` | Headless Go server (`cmd/<name>`), no GUI, runs on the house server or another Debian/Ubuntu box | A `go-deb` job in **both** `auto-release.yml` and `cut-release.yml` calling `release-go-deb.yml` (needs `package_name`, `command_name`, `main_package`, `description`), plus `ci-go.yml` with `run_tests: true` and a `publish: false` call in `ci.yml`. Full rules, including the remote MCP gateway exception: `go-service-deb.md` |
 | Python MCP server / headless uv package | `pyproject.toml` + `uv.lock`, console script, no GUI, no PyInstaller; users install from the tag with `uv tool install git+...` | **Both** `templates/auto-release.yml` and `templates/cut-release.yml` calling `release-python-mcp.yml` (needs `package_name`), `templates/VERSION_BUMP.md`, plus `templates/ci-python.yml` as `ci.yml`. Theming, logo, update-check, installer and menu are N/A. Full rules: `python-mcp-servers.md` |
 | Anything else (CLI utility, plugin with its own distribution model, no code yet) | — | Don't force it into one of the above. This is the "New tech stacks" case above — ask the human before designing a new pattern. |
 
@@ -357,6 +371,45 @@ runtime is standard-library-only. Source of truth: [`deb-packaging.md`](https://
 - **Violation to flag:** a `.deb` job missing from only one of `auto-release.yml`/`cut-release.yml`.
 - **Not a violation:** a repo with no `.deb` at all. It is optional; only apps that run on Debian machines
   need it. Apps with pip dependencies are out of scope: bring that design here first.
+
+## Node service as a .deb
+
+Applies to a headless Node service (a hub/worker server, no window) that should install on Debian/Ubuntu and
+optionally run on Windows. Source of truth: [`node-service-deb.md`](https://github.com/gerp93/KVG_Standards/blob/main/node-service-deb.md)
+(extends `deb-packaging.md`). First consumer, not yet wired: FileShuttle's hub/worker server.
+
+- A `node-deb` job calling `release-node-deb.yml` sits in **both** `auto-release.yml` and `cut-release.yml`,
+  `needs:` on the build job, with identical inputs, plus a `ci.yml` job with `publish: false`. The server is built by
+  the app's own `build_command` into ONE CommonJS `bundle`; the version reaches the build as `APP_VERSION`.
+- It is one self-contained program (Node SEA, own Node runtime, default Node 24), packaged `amd64` with systemd
+  units, maintainer scripts from `scripts_dir`, settings as conffiles, data in `/var/lib/<name>/` (kept on remove,
+  deleted only on purge). No Docker, no Node from apt.
+- Units carry `MemoryMax=`. A service that can change files listens on localhost only and is reached over the
+  tailnet with `tailscale serve`, never Funnel or a public port.
+- On Windows the app decides how it runs (a Scheduled Task at logon when it needs the user's Recycle Bin) through
+  its own `install` subcommand; the workflow only zips the `.exe` (`windows: true`).
+- **Violation to flag:** a Node server `.deb`, Docker image or hand-built binary made outside
+  `release-node-deb.yml`, a `debian/` copy of the code, a unit with no `MemoryMax=`, or a file-changing service
+  bound to `0.0.0.0`/exposed with Funnel.
+- **Violation to flag:** the job missing from only one of `auto-release.yml`/`cut-release.yml`.
+- **Not covered yet (bring it here first):** arm64, signing, an apt repository.
+
+## Go service as a .deb
+
+Applies to a headless Go service that installs on Debian/Ubuntu. Source of truth:
+[`go-service-deb.md`](https://github.com/gerp93/KVG_Standards/blob/main/go-service-deb.md). First consumer: kvg-mcp-gateway.
+
+- A `go-deb` job calling `release-go-deb.yml` in **both** `auto-release.yml` and `cut-release.yml`, identical inputs;
+  `ci.yml` runs `ci-go.yml` (`run_tests: true`) and the same workflow with `publish: false`.
+- One static binary, version from the tag through `-ldflags -X main.version=`, `--version` prints it. Units carry
+  `MemoryMax=`, run as the package's user, listen on localhost. Secrets in `/etc/<name>/secrets.json` (0600), never
+  packaged.
+- An internet-facing service is allowed only as the box's one remote MCP gateway, in the shape `go-service-deb.md`
+  sets (Cloudflare Tunnel + Access, the pass re-checked in the gateway, allow list, prepare/confirm for changes,
+  call log).
+- **Violation to flag:** a Go server `.deb` or binary made outside `release-go-deb.yml`, a unit with no
+  `MemoryMax=`, a second internet-facing service on the same box, or a gateway tool that changes something without
+  the prepare/confirm pair.
 
 ## Update-check
 

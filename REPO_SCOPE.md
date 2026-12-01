@@ -9,19 +9,23 @@ be true; a future session should periodically re-audit each repo against
 it, note actual compliance/drift here (or back in a per-standard section
 below), and keep it current as repos are added, retired, or reclassified.
 
-Scope: the 19 active app repos (KVGrainy, KVGroove, gameshell-deploy,
+Scope: the 20 active app repos (KVGrainy, KVGroove, gameshell-deploy,
 Sweeper, KVG_Converter, KVGenius, KVGauge, gameshell-framework, card-judge,
 timeline-trivia, TrackDraft, airport, KVG_RGB, radbot, RolePlaymate,
-FileShuttle, Bracketeer, hArdpoInt, KVGuzzler). VisualAssault is the theme producer,
+FileShuttle, Bracketeer, hArdpoInt, KVGuzzler, Playtime-ROI). VisualAssault is the theme producer,
 not a consumer. kvgrep and Valutique are excluded (no code yet).
 
 **Claude Code plugins** are a separate category with their own standard, [`claude-plugins.md`](claude-plugins.md), and aren't part of the 19-app matrix below. Tracked here: [Shipwatch](https://github.com/gerp93/Shipwatch) (mod; build/PR dashboard; wired 2026-10-05 — see its section at the end).
 
 **Debian-package tools** (headless scripts + systemd timers, shipped as a `.deb`, no GUI) are another separate category, covered by [`deb-packaging.md`](deb-packaging.md) (theming, logo, update-check, installer, menu and DB location are N/A). Tracked here: [Netwatch](https://github.com/gerp93/Netwatch) (home-network monitor for the house server; added 2026-11-18, see its section at the end).
 
+**Server infrastructure / config repos** (rebuild kits for a machine: bootstrap scripts, systemd units, Docker Compose, runbooks; no app, nothing versioned or released) have **no KVG_Standards category yet**; they are audited against the all-repo rules only (licensing, secrets, `TODO.md`, docs linking back). Tracked here: [Holocron](https://github.com/gerp93/Holocron) (house-server rebuild kit; added 2026-11-23, see its section at the end).
+
 **Node services shipped as a `.deb`** (a headless server as one self-contained program with its own Node runtime, `amd64` package with systemd units, optional Windows `.exe`) are covered by [`node-service-deb.md`](node-service-deb.md) and `release-node-deb.yml` (approved 2026-11-27). FileShuttle's hub/worker server will be the first consumer; not yet wired.
 
 **Go services shipped as a `.deb`** (one static binary, `amd64` package with a systemd unit) are covered by [`go-service-deb.md`](go-service-deb.md) and `release-go-deb.yml` (approved 2026-11-28), which also sets the rules for a box's one internet-facing service, its remote MCP gateway. Tracked here: [kvg-mcp-gateway](https://github.com/gerp93/kvg-mcp-gateway) (the house server's MCP gateway; added 2026-11-28, see its section at the end).
+
+**Cloudflare Workers** (MCP connectors and the like) are another separate category, [`cloudflare-workers.md`](cloudflare-workers.md). Tracked here: RecipeConnector (see its section at the end).
 
 **Holocron auto-install** (an opted-in server `.deb` release installs itself on the house server, with a health check and rollback) is an opt-in standard, [`holocron-auto-install.md`](holocron-auto-install.md), with `release-holocron-manifest.yml` and `packages/holocron/holocron-updater` (drafted 2026-12-01, awaiting the owner's approval). No repo has opted in yet, so there are no per-repo rows.
 
@@ -60,6 +64,7 @@ That check has been skipped every run since; a human (or a session with
 | Bracketeer | Electron GUI | Yes (`themes.css` vendored @ `v0.2.0`, same pattern as FileShuttle) | Yes (AGPL-3.0) | Yes — `electron-updater` wired in `src/main/main.ts` (`setupAutoUpdater`/`checkForUpdatesNow`), and (2026-09-13) actually surfaced in the Settings UI with a "Check for Updates" button, version display, and status messages — was previously wired but not exposed | Yes — added 2026-09-13, adopting the pattern from RolePlaymate (`src/main/menu.ts`); second adopter after RolePlaymate itself | TBD — no `assets/logo.png` at all; `scripts/generate-icons.js` exists and matches the standard Node/sharp script but has nothing to run against yet (its own header comment says so); gap is tracked in Bracketeer's own `TODO.md` | Yes — `auto-release.yml`/`cut-release.yml` both call `release-electron.yml@main`, which patches release notes automatically | Yes | Yes — `src/main/dbLocation.ts` follows Sweeper's reference pattern, Settings UI exposes current path/choose existing/choose new/reset | Yes |
 | hArdpoInt | Electron GUI — **new repo, added to scope 2026-09-28** | Yes — vendored via `scripts/update-visual-assault-css.sh`, pinned `v0.2.0` | Yes (AGPL-3.0, all deps checked clean) | Yes (`electron-updater`, silent check + Help-menu item) | Fix opened, not yet merged — [PR #1](https://github.com/gerp93/hArdpoInt/pull/1) (draft) adds the missing context-menu fallback for cut/copy/paste/select-all and gates dev-tools menu items behind `!app.isPackaged`; the View+Help template itself was already correct | Yes — full placement checklist verified (source mark, `scripts/generate-icons.js`, README image, in-app window icon, in-app UI usage, packaged-binary icon) | Yes (inherits `release-electron.yml`'s patch job) | Yes | N/A — no SQLite; persists a single JSON config file (`app-config.json` in Electron `userData`) with mount configs only | Yes |
 | KVGuzzler | Avalonia/.NET GUI — **new repo, added to scope 2026-10-18**, see [`dotnet-avalonia.md`](dotnet-avalonia.md) | Yes — VisualAssault Avalonia package, vendored from a tag | Yes (AGPL-3.0 planned; deps to check) | Yes — Velopack, used directly | N/A by design — no menu bar, in-window Help/About | TBD — needs real artwork, not fabricated | Yes (inherits `release-avalonia.yml`'s install-instructions patch step) | Yes | Yes — `packages/dotnet/KvgDbLocation`, vendored | Yes |
+| Playtime-ROI | Electron GUI — **new repo, added to scope 2026-11-16** | Yes — `themes.css` vendored via `scripts/update-visual-assault-css.sh` | Yes (AGPL-3.0) | Yes (`electron-updater`) | Yes — `src/main/menu.ts` (View+Help, dev-tools gated) | TBD — no `assets/logo.png` yet; `scripts/generate-icons.js` wired but inert; tracked in its `TODO.md`, not fabricated | Yes (`auto-release.yml`/`cut-release.yml` call `release-electron.yml@main`) | Yes | Yes — `src/main/dbLocation.ts`, Settings UI (`node:sqlite`) | Yes |
 
 **Licensing standard now exists** — [`licensing.md`](licensing.md): AGPL-3.0
 by default, checked against each repo's actual dependencies (a dependency
@@ -1125,6 +1130,19 @@ specifically.
 - Open: reusable build/publish workflow for niche repos (engine is private, so it needs a
   cross-repo token design), and the first `cut-tag.yml` run so niches can pin a tag.
 
+## Cloudflare Workers
+
+### RecipeConnector
+- **Onboarded 2026-11-08** ([gerp93/RecipeConnector](https://github.com/gerp93/RecipeConnector), private, AGPL-3.0): an MCP
+  server on a Cloudflare Worker (free plan) that lets Claude voice chat read, search and save recipes in the public
+  `gerp93/recipes` repo. First app on the new category, [`cloudflare-workers.md`](cloudflare-workers.md), with
+  `deploy-cloudflare-worker.yml` and `templates/deploy-cloudflare-worker.yml`. Design added at the owner's request; still wants
+  the owner's sign-off per `CLAUDE.md`'s "New tech stacks" process.
+- Applies: CI/deploy via the shared workflow, licensing (`LICENSE` added), `TODO.md`, docs state it follows KVG_Standards.
+- Not applicable by category: theming, update-check, installer, Electron items, DB location, logo placement, release notes,
+  `auto-release.yml`/`cut-release.yml`/`VERSION_BUMP.md` (no release artifact), 1.0 readiness.
+- Unverified: the shared workflow's first real run (the repo's previous local workflow was verified by a manual deploy).
+
 ## .NET / Avalonia desktop apps
 
 ### KVGuzzler
@@ -1148,6 +1166,9 @@ specifically.
   background **collector Windows service**, so power is recorded when nobody is logged in; history lives in
   `%ProgramData%\KVGuzzler`. This is specific to this app and recorded in `dotnet-avalonia.md` ("Exception: per-machine
   install"). Not an audit violation. Unverified until the first Windows release.
+
+### Playtime-ROI
+- **New repo, 2026-11-15** ([gerp93/Playtime-ROI](https://github.com/gerp93/Playtime-ROI), public, AGPL-3.0): Electron app showing cost-per-hour for a Steam library. First-pass audit 2026-11-16: compliant on theming, licensing, update-check, menu, DB location, release CI and TODO/VERSION_BUMP; only gap is the missing `assets/logo.png` (documented in its `TODO.md`).
 
 ## Python desktop app with a headless script and a .deb
 
@@ -1182,6 +1203,39 @@ specifically.
   `gh release download` on the PC, `scp`, `apt install` (documented in its README). The shared `.deb` has no long
   description or changelog (`lintian` errors `extended-description-is-empty`, `no-changelog`), same as
   SoSmartButNeverPunctual's. Not yet run on Debian 13 or on the house server (see its `TODO.md`).
+
+## Server infrastructure (no category yet)
+
+### Holocron
+- **Added 2026-11-23** ([gerp93/Holocron](https://github.com/gerp93/Holocron), created 2026-11-17, AGPL-3.0): the rebuild
+  kit for the house server `holocron` (Debian 13): `bootstrap.sh`, systemd units, Samba config, Docker Compose for
+  Immich / shared MariaDB / Uptime Kuma, `scripts/check.sh` drift check, and the `RESTORE.md` runbook. No app, no releases.
+- Category: **none yet**. No KVG_Standards category covers a server infrastructure/config repo (closest is Netwatch's
+  scripts + systemd shape, minus the `.deb`), so it is audited against the all-repo rules only.
+- Applies: AGPL-3.0 `LICENSE`; secrets (the `.env.example` files hold placeholders only, and the real `.env` files are generated on the box
+  with mode 0600; the repo had **no `.gitignore` at all**, and the standard lines are added in
+  [PR #14](https://github.com/gerp93/Holocron/pull/14), draft); `TODO.md`; README states it follows KVG_Standards (also #14);
+  repo-local `ci.yml` (bash -n, ShellCheck, testparm, systemd-analyze verify, heartbeat test, compose config).
+- N/A by design: theming, logo, update-check, installer, application menu, DB location, release notes, `VERSION_BUMP.md`,
+  tests-at-release (no release workflow), 1.0 readiness (not versioned or released).
+- Open question for the owner: whether to standardize a "server infrastructure" category (e.g. a shared
+  ShellCheck/compose-config CI workflow). Possible improvement, not a violation: CI parses only the Uptime Kuma compose
+  file; Immich and MariaDB could be parsed too with `--env-file services/<x>/.env.example`.
+
+## Weekly audit — 2026-11-23
+
+Re-audited the repos with default-branch commits since 2026-11-16 (plus newly created Holocron), mainly against this
+week's new rules (`secrets.md` `.gitignore` baseline, `test_command` at release). All PRs are drafts.
+
+- **ColorBookForge** — secrets `.gitignore` lines ([PR #3](https://github.com/gerp93/ColorBookForge/pull/3)). Otherwise compliant; no user-entered keys yet (a future backend key would need the Python `keyring` helper standardized here first).
+- **Holocron** — new; see its section above ([PR #14](https://github.com/gerp93/Holocron/pull/14)).
+- **KVGenius** — `test_command: node node_modules/ffmpeg-static/install.js && npm test` (529 tests; ffmpeg needed because the release installs with `--ignore-scripts`) and secrets `.gitignore` lines ([PR #184](https://github.com/gerp93/KVGenius/pull/184)). The 1.0 table's "No CI workflow found" is stale: `ci.yml` runs typecheck + `npm test`. Owner question: the app-generated loopback API token sits in plain text in `userData/app-config.json` (not 0600); `secrets.md` only covers user-entered keys.
+- **KVGuzzler** — secrets `.gitignore` lines; the known OpenEI/carbon key gap recorded in its `TODO.md` ([PR #198](https://github.com/gerp93/KVGuzzler/pull/198)). Its section here is stale ("Not yet scaffolded"): the repo is fully scaffolded and now also holds `server/` (Go), `web/`, `contract/` and the `shell/` Electron viewer, released by a local `release-viewer.yml` (`viewer-vX.Y.Z`) pending a tag-prefix option in `release-electron.yml`.
+- **Netwatch** — secrets `.gitignore` lines ([PR #4](https://github.com/gerp93/Netwatch/pull/4)). Open: `release-deb.yml` has no `test_command` input, so releases don't run `tests/run.sh` (shared-workflow change, needs owner approval); `/etc/netwatch.conf` is 0644 while `HEARTBEAT_URL` may carry a token (owner: 0640 vs. the README's documented "use a token you can expose").
+- **Sweeper** — secrets `.gitignore` lines and `test_command: npm test` (22 tests) ([PR #70](https://github.com/gerp93/Sweeper/pull/70)). Electron 28 still on deliberate hold.
+- **card-judge** — secrets `.gitignore` lines and a new `TODO.md` ([PR #18](https://github.com/gerp93/card-judge/pull/18)). **`main` is an upstream mirror again** (PR #17, synced to upstream v1.29.3+); the gameshell-framework port lives only on `f-framework-breakout` (PR #12, "DO NOT MERGE"). On `main` the theming/CI cells in the matrix don't hold (upstream palette, no `ci.yml`, upstream `release.yml`/`version_bump.sh`). Owner decision: do the standards apply to `main` or only to the framework branch?
+- **gameshell-deploy** — secrets `.gitignore` lines and `test_command` running `go vet`/`go test` on all packages but the Wails root (its `go:embed` needs a built frontend) ([PR #31](https://github.com/gerp93/gameshell-deploy/pull/31)). New `holocron` deploy target reviewed: names-only, compliant. Default branch is now `main`; references to `migration/control-plane-scripts` here are stale.
+- **"Automatically delete head branches"** — still not checked: this run also had no `gh` access to repo settings (see the tooling note at the top).
 
 ## Go services shipped as a .deb
 

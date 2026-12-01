@@ -35,6 +35,13 @@ category of their own: an engine repo plus one thin repo per niche site. See
 [`static-sites.md`](static-sites.md) for the rules, including the per-niche theming
 decision and the not-yet-standardized build/publish step.
 
+## Cloudflare Workers
+
+A Worker that deploys with wrangler (for example an MCP server for Claude) is a category
+of its own: no release artifact, merging to `main` is the release. See
+[`cloudflare-workers.md`](cloudflare-workers.md) for what lives where (secrets stay in
+Cloudflare) and the pipeline. Reference: [gerp93/RecipeConnector](https://github.com/gerp93/RecipeConnector).
+
 ## .NET / Avalonia desktop apps
 
 C# desktop apps built on Avalonia (Windows + Linux) are a category of their own: packaged and
@@ -164,6 +171,13 @@ branding" checklist for the full per-surface breakdown. Sweeper
 implementations; `release-python-gui.yml`'s `icon_path` input embeds the
 generated icon into PyInstaller-built executables.
 
+## Web app identity
+
+Apps that serve a web page (hub, dashboard, game lobby, including headless builds and Electron web modes) ship an
+`apple-touch-icon`, a web manifest, a favicon and the iOS meta tags, generated from `assets/logo.png` and served
+without sign-in. See [`web-app-identity.md`](web-app-identity.md), which also holds the 2026-11-29 audit of which
+apps are missing it.
+
 ## Release notes
 
 Every `release-*.yml` build variant prepends install instructions to the
@@ -212,6 +226,7 @@ evaluation results are in `REPO_SCOPE.md`.
 | `ci-claude-plugin.yml` | Claude Code plugin validate+test gate | Shipwatch |
 | `release-python-mcp.yml` | uv Python packages with no GUI (MCP servers, CLIs): lint, test, `uv build`, wheel+sdist release; see [`python-mcp-servers.md`](python-mcp-servers.md) | ColorBookForge |
 | `ci-python.yml` | uv Python lint (ruff) + pytest gate | ColorBookForge |
+| `deploy-cloudflare-worker.yml` | Cloudflare Worker: typecheck+test on PRs, then `wrangler deploy` on push to `main` (no release artifact) | RecipeConnector |
 
 Claude Code plugins and mods have their own category: see [`claude-plugins.md`](claude-plugins.md).
 

@@ -35,6 +35,13 @@ category of their own: an engine repo plus one thin repo per niche site. See
 [`static-sites.md`](static-sites.md) for the rules, including the per-niche theming
 decision and the not-yet-standardized build/publish step.
 
+## Cloudflare Workers
+
+A Worker that deploys with wrangler (for example an MCP server for Claude) is a category
+of its own: no release artifact, merging to `main` is the release. See
+[`cloudflare-workers.md`](cloudflare-workers.md) for what lives where (secrets stay in
+Cloudflare) and the pipeline. Reference: [gerp93/RecipeConnector](https://github.com/gerp93/RecipeConnector).
+
 ## .NET / Avalonia desktop apps
 
 C# desktop apps built on Avalonia (Windows + Linux) are a category of their own: packaged and
@@ -207,6 +214,7 @@ evaluation results are in `REPO_SCOPE.md`.
 | `ci-claude-plugin.yml` | Claude Code plugin validate+test gate | Shipwatch |
 | `release-python-mcp.yml` | uv Python packages with no GUI (MCP servers, CLIs): lint, test, `uv build`, wheel+sdist release; see [`python-mcp-servers.md`](python-mcp-servers.md) | ColorBookForge |
 | `ci-python.yml` | uv Python lint (ruff) + pytest gate | ColorBookForge |
+| `deploy-cloudflare-worker.yml` | Cloudflare Worker: typecheck+test on PRs, then `wrangler deploy` on push to `main` (no release artifact) | RecipeConnector |
 
 Claude Code plugins and mods have their own category: see [`claude-plugins.md`](claude-plugins.md).
 

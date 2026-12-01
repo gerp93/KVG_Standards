@@ -25,6 +25,8 @@ not a consumer. kvgrep and Valutique are excluded (no code yet).
 
 **Go services shipped as a `.deb`** (one static binary, `amd64` package with a systemd unit) are covered by [`go-service-deb.md`](go-service-deb.md) and `release-go-deb.yml` (approved 2026-11-28), which also sets the rules for a box's one internet-facing service, its remote MCP gateway. Tracked here: [kvg-mcp-gateway](https://github.com/gerp93/kvg-mcp-gateway) (the house server's MCP gateway; added 2026-11-28, see its section at the end).
 
+**Cloudflare Workers** (MCP connectors and the like) are another separate category, [`cloudflare-workers.md`](cloudflare-workers.md). Tracked here: RecipeConnector (see its section at the end).
+
 **Static sites** (the `directory-engine` generator and the niche repos built with it) are another separate category with their own standard, [`static-sites.md`](static-sites.md). Tracked here: [directory-engine](https://github.com/gerp93/directory-engine) (engine; see its section at the end).
 
 **Python MCP servers / headless uv packages** are another separate category with their own standard, [`python-mcp-servers.md`](python-mcp-servers.md) (no GUI, so theming, logo, update-check and installer are N/A). Tracked here: [ColorBookForge](https://github.com/gerp93/ColorBookForge) (MCP server for KDP coloring-book interiors; added 2026-11-18, first consumer of `release-python-mcp.yml` and `ci-python.yml`).
@@ -1125,6 +1127,19 @@ specifically.
   Electron items, DB location, logo generation, release notes, 1.0 readiness.
 - Open: reusable build/publish workflow for niche repos (engine is private, so it needs a
   cross-repo token design), and the first `cut-tag.yml` run so niches can pin a tag.
+
+## Cloudflare Workers
+
+### RecipeConnector
+- **Onboarded 2026-11-08** ([gerp93/RecipeConnector](https://github.com/gerp93/RecipeConnector), private, AGPL-3.0): an MCP
+  server on a Cloudflare Worker (free plan) that lets Claude voice chat read, search and save recipes in the public
+  `gerp93/recipes` repo. First app on the new category, [`cloudflare-workers.md`](cloudflare-workers.md), with
+  `deploy-cloudflare-worker.yml` and `templates/deploy-cloudflare-worker.yml`. Design added at the owner's request; still wants
+  the owner's sign-off per `CLAUDE.md`'s "New tech stacks" process.
+- Applies: CI/deploy via the shared workflow, licensing (`LICENSE` added), `TODO.md`, docs state it follows KVG_Standards.
+- Not applicable by category: theming, update-check, installer, Electron items, DB location, logo placement, release notes,
+  `auto-release.yml`/`cut-release.yml`/`VERSION_BUMP.md` (no release artifact), 1.0 readiness.
+- Unverified: the shared workflow's first real run (the repo's previous local workflow was verified by a manual deploy).
 
 ## .NET / Avalonia desktop apps
 

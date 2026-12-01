@@ -1,0 +1,8 @@
+{
+  "repos": [
+    { "repo": "gerp93/ExampleApp", "package": "exampleapp", "hold": false }
+  ],
+  "keep_previous": 2,
+  "state_dir": "/var/lib/holocron-updater",
+  "token_file": "/etc/holocron-updater/github-token"
+}

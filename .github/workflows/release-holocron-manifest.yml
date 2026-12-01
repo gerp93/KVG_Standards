@@ -1,0 +1,146 @@
+name: Release (Holocron manifest)
+
+# Reusable workflow: opts a repo's release in to automatic install on the Holocron. It takes the .deb that
+# release-deb.yml / release-go-deb.yml / release-node-deb.yml already attached to the release, and adds two
+# assets next to it: `<deb>.sha256` and `holocron.json` (the manifest the box's updater reads: package,
+# version, deb name and sha256, health check, units, snapshot paths). It builds nothing and needs no secrets
+# beyond the built-in GITHUB_TOKEN. Design and rules: holocron-auto-install.md.
+#
+# Opt-in is two keys: this manifest on the release AND the repo listed in the box's own updater config. A release
+# without holocron.json is never installed automatically.
+#
+# Call it after the deb job, in both auto-release.yml and cut-release.yml:
+#
+#   holocron:
+#     needs: deb
+#     uses: gerp93/KVG_Standards/.github/workflows/release-holocron-manifest.yml@main
+#     with:
+#       tag: ${{ needs.version.outputs.new_tag }}        # cut-release.yml: needs.tag.outputs.version
+#       package: myapp
+#       health_url: http://127.0.0.1:8080/api/v1/status
+#       health_version_field: server_version
+#       units: myapp.service
+#     permissions:
+#       contents: write
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v1.2.3 (the manifest version is 1.2.3)'
+        required: true
+        type: string
+      package:
+        description: 'Debian package name, as given to the deb workflow (lowercase letters, digits, "+", "-", ".")'
+        required: true
+        type: string
+      health_url:
+        description: 'Optional health URL, checked by the box after install. Must be http://127.0.0.1 or http://localhost, optional port and path'
+        required: false
+        type: string
+        default: ''
+      health_version_field:
+        description: 'Optional JSON key in the health answer whose value must equal the version, e.g. server_version. Needs health_url'
+        required: false
+        type: string
+        default: ''
+      units:
+        description: 'Optional space-separated systemd units that must be active after install, e.g. "myapp.service"'
+        required: false
+        type: string
+        default: ''
+      snapshot_paths:
+        description: 'Optional space-separated absolute paths under /var/lib/ saved before an upgrade and restored on rollback'
+        required: false
+        type: string
+        default: ''
+      health_timeout_seconds:
+        description: 'How long the box waits for the health check to pass (5 to 600)'
+        required: false
+        type: number
+        default: 60
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+      PACKAGE: ${{ inputs.package }}
+      HEALTH_URL: ${{ inputs.health_url }}
+      HEALTH_FIELD: ${{ inputs.health_version_field }}
+      UNITS: ${{ inputs.units }}
+      SNAPSHOT_PATHS: ${{ inputs.snapshot_paths }}
+      HEALTH_TIMEOUT: ${{ inputs.health_timeout_seconds }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Validate inputs
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "tag must look like v1.2.3, got '$TAG'" >&2; exit 1; }
+          [[ "$PACKAGE" =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || { echo "invalid package '$PACKAGE'" >&2; exit 1; }
+          if [ -n "$HEALTH_URL" ]; then
+            [[ "$HEALTH_URL" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]{1,5})?(/[A-Za-z0-9._~/%?\&=+-]*)?$ ]] \
+              || { echo "health_url must be http://127.0.0.1 or http://localhost (optional port and path)" >&2; exit 1; }
+          fi
+          if [ -n "$HEALTH_FIELD" ]; then
+            [ -n "$HEALTH_URL" ] || { echo "health_version_field needs health_url" >&2; exit 1; }
+            [[ "$HEALTH_FIELD" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "invalid health_version_field" >&2; exit 1; }
+          fi
+          for u in $UNITS; do
+            [[ "$u" =~ ^[A-Za-z0-9@._-]+\.(service|timer)$ ]] || { echo "invalid unit name '$u'" >&2; exit 1; }
+          done
+          for p in $SNAPSHOT_PATHS; do
+            [[ "$p" =~ ^/var/lib/[A-Za-z0-9_.@+-]+(/[A-Za-z0-9_.@+-]+)*$ ]] && [[ "/$p/" != *"/../"* ]] \
+              || { echo "snapshot path must be an absolute path under /var/lib/ without '..': '$p'" >&2; exit 1; }
+            case "$p" in /var/lib/dpkg|/var/lib/dpkg/*|/var/lib/apt|/var/lib/apt/*|/var/lib/systemd|/var/lib/systemd/*|/var/lib/holocron-updater|/var/lib/holocron-updater/*)
+              echo "snapshot path '$p' is not allowed" >&2; exit 1 ;;
+            esac
+          done
+          [[ "$HEALTH_TIMEOUT" =~ ^[0-9]+$ ]] && [ "$HEALTH_TIMEOUT" -ge 5 ] && [ "$HEALTH_TIMEOUT" -le 600 ] \
+            || { echo "health_timeout_seconds must be 5 to 600" >&2; exit 1; }
+          echo "VER=$VER" >> "$GITHUB_ENV"
+
+      - name: Download the release's .deb
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          gh release download "$TAG" --dir work --pattern "${PACKAGE}_*_amd64.deb"
+          shopt -s nullglob
+          debs=(work/*.deb)
+          [ "${#debs[@]}" -eq 1 ] || { echo "expected exactly one ${PACKAGE}_*_amd64.deb on $TAG, found ${#debs[@]}" >&2; exit 1; }
+          DEB="$(basename "${debs[0]}")"
+          [ "$DEB" = "${PACKAGE}_${VER}_amd64.deb" ] || { echo "asset is '$DEB', expected ${PACKAGE}_${VER}_amd64.deb" >&2; exit 1; }
+          [ "$(dpkg-deb -f "work/$DEB" Package)" = "$PACKAGE" ] || { echo "package field does not match" >&2; exit 1; }
+          [ "$(dpkg-deb -f "work/$DEB" Version)" = "$VER" ] || { echo "version field does not match the tag" >&2; exit 1; }
+          echo "DEB=$DEB" >> "$GITHUB_ENV"
+
+      - name: Write checksum and manifest
+        run: |
+          set -euo pipefail
+          cd work
+          sha256sum "$DEB" > "$DEB.sha256"
+          SHA="$(cut -d' ' -f1 "$DEB.sha256")"
+          jq -n \
+            --arg package "$PACKAGE" --arg version "$VER" --arg asset "$DEB" --arg sha "$SHA" \
+            --arg url "$HEALTH_URL" --arg field "$HEALTH_FIELD" --argjson timeout "$HEALTH_TIMEOUT" \
+            --arg units "$UNITS" --arg snaps "$SNAPSHOT_PATHS" '
+            {
+              schema_version: 1,
+              package: $package,
+              version: $version,
+              deb: { asset: $asset, sha256: $sha },
+              health: (if $url == "" then null else
+                { url: $url, version_field: (if $field == "" then null else $field end), timeout_seconds: $timeout } end),
+              units: ($units | split(" ") | map(select(length > 0))),
+              snapshot_paths: ($snaps | split(" ") | map(select(length > 0)))
+            }' > holocron.json
+          cat holocron.json
+
+      - name: Attach to the release
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" "work/$DEB.sha256" work/holocron.json --clobber

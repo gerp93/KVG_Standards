@@ -106,7 +106,8 @@ only as a workflow artifact, which is how to try a change without touching a rel
 ## Not covered (yet)
 
 - Signing and an apt repository (`apt install myapp` without downloading a file). A `.deb` attached to a
-  GitHub Release is installed and upgraded by hand.
+  GitHub Release is installed and upgraded by hand. A server package on the Holocron can opt in to automatic
+  upgrades (pull model, health check, rollback): see [`holocron-auto-install.md`](holocron-auto-install.md).
 - arm64-specific or compiled packages (the package is architecture-independent).
 - Other formats (`.rpm`, Flatpak). The Linux PyInstaller binary from `release-python-gui.yml` remains the
   option for machines without a suitable Python.

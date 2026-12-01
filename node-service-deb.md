@@ -167,6 +167,7 @@ release does. Inputs: see the comments in the workflow. FileShuttle is the first
 - **arm64** (a Raspberry Pi): the package is `amd64` only. It would need an arm64 runner or a cross-built Node
   binary; bring the design back here first.
 - Signing (`.deb`, apt repository, Windows Authenticode) and an apt repository, so installs and upgrades are by
-  hand. The Windows program is unsigned.
+  hand by default. A service on the Holocron can opt in to automatic upgrades with a health check and rollback:
+  see [`holocron-auto-install.md`](holocron-auto-install.md). The Windows program is unsigned.
 - Other formats (`.rpm`, macOS, Docker image) and a Windows service installer made by the workflow.
 - Native addons in the bundle (a SEA cannot load them).

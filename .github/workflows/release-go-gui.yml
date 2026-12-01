@@ -62,22 +62,53 @@ on:
         required: false
         type: string
         default: ''
+      platforms:
+        description: >-
+          Comma-separated platforms to build and publish: any of windows, linux, macos.
+          Default builds all three. Drop one (e.g. 'windows,linux') for an app that
+          doesn't ship that platform; the release notes then only list what was built.
+        required: false
+        type: string
+        default: 'windows,linux,macos'
 
 permissions:
   contents: write
 
 jobs:
+  # Turns the `platforms` input into the build matrix, so a caller can leave a
+  # platform out (the matrix itself can't be made conditional any other way).
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Compute build matrix
+        id: matrix
+        shell: bash
+        env:
+          PLATFORMS: ${{ inputs.platforms }}
+        run: |
+          set -e
+          INCLUDE=""
+          for P in $(echo "$PLATFORMS" | tr ',' ' '); do
+            case "$P" in
+              windows) OS=windows-latest ;;
+              linux)   OS=ubuntu-latest ;;
+              macos)   OS=macos-latest ;;
+              *) echo "::error::Unknown platform '$P' in platforms input (use windows, linux, macos)"; exit 1 ;;
+            esac
+            INCLUDE="${INCLUDE:+$INCLUDE,}{\"os\":\"$OS\",\"platform\":\"$P\"}"
+          done
+          if [ -z "$INCLUDE" ]; then
+            echo "::error::platforms input is empty"; exit 1
+          fi
+          echo "matrix={\"include\":[$INCLUDE]}" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: setup
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            platform: windows
-          - os: ubuntu-latest
-            platform: linux
-          - os: macos-latest
-            platform: macos
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -209,17 +240,44 @@ jobs:
           path: dist
           merge-multiple: true
 
+      # Only list the platforms that were actually built.
+      - name: Write release notes
+        shell: bash
+        env:
+          PLATFORMS: ${{ inputs.platforms }}
+          APP: ${{ inputs.app_name }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -e
+          {
+            echo "## Installing"
+            echo
+            case ",$PLATFORMS," in *,windows,*)
+              echo "- **Windows** — download \`$APP-$VERSION-windows-Setup.exe\` and run it (Start Menu shortcut, optional desktop icon, and a proper uninstaller in Add/Remove Programs). Prefer no installer? \`$APP-$VERSION-windows.zip\` has the same build as a portable archive — extract it and run the \`.exe\` inside." ;;
+            esac
+            case ",$PLATFORMS," in *,macos,*)
+              echo "- **macOS** — \`$APP-$VERSION-macos.tar.gz\` → open the \`.app\`" ;;
+            esac
+            case ",$PLATFORMS," in *,linux,*)
+              echo "- **Linux** — \`$APP-$VERSION-linux.tar.gz\` → run the extracted binary (\`chmod +x\` it first)" ;;
+            esac
+            echo
+            WARN=""
+            case ",$PLATFORMS," in *,windows,*) WARN="Windows SmartScreen" ;; esac
+            case ",$PLATFORMS," in *,macos,*) WARN="${WARN:+$WARN and }macOS Gatekeeper" ;; esac
+            MAC_HINT=""
+            case ",$PLATFORMS," in *,macos,*) MAC_HINT=" (right-click → \"Open\" on macOS the first time)" ;; esac
+            if [ -n "$WARN" ]; then
+              echo "These builds are unsigned, so $WARN will warn about an unrecognized publisher — click through to launch it$MAC_HINT."
+            else
+              echo "These builds are unsigned."
+            fi
+          } > release-notes.md
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.version }}
           files: dist/*
           generate_release_notes: true
-          body: |
-            ## Installing
-
-            - **Windows** — download `${{ inputs.app_name }}-${{ inputs.version }}-windows-Setup.exe` and run it (Start Menu shortcut, optional desktop icon, and a proper uninstaller in Add/Remove Programs). Prefer no installer? `${{ inputs.app_name }}-${{ inputs.version }}-windows.zip` has the same build as a portable archive — extract it and run the `.exe` inside.
-            - **macOS** — `${{ inputs.app_name }}-${{ inputs.version }}-macos.tar.gz` → open the `.app`
-            - **Linux** — `${{ inputs.app_name }}-${{ inputs.version }}-linux.tar.gz` → run the extracted binary (`chmod +x` it first)
-
-            These builds are unsigned, so Windows SmartScreen and macOS Gatekeeper will warn about an unrecognized publisher — click through to launch it (right-click → "Open" on macOS the first time).
+          body_path: release-notes.md

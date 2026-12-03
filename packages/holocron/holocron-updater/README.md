@@ -1,5 +1,7 @@
 # holocron-updater
 
+> **Superseded** by [`holocron-deploy.md`](../../../holocron-deploy.md) (a self-hosted GitHub runner on the box). Kept only for apps not yet migrated.
+
 The box-side half of [`holocron-auto-install.md`](../../../holocron-auto-install.md): a standard-library-only
 Python script, run by a systemd timer, that installs the latest published GitHub release of each opted-in app
 that is already installed, health-checks it and rolls back on failure. Read that document for the rules; this

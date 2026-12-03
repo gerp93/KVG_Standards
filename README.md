@@ -105,9 +105,19 @@ with systemd units, plus an optional Windows `.exe` zip; see [`node-service-deb.
 **Go** service ships as one static binary in an `amd64` `.deb`; see [`go-service-deb.md`](go-service-deb.md), which also
 sets the rules for the one internet-facing service allowed on a box, its remote MCP gateway.
 
-## Holocron auto-install
+## Holocron deploy
 
-An app that runs on the Holocron (the house server) and ships a server `.deb` can opt in to installing its own
+An app that runs on the Holocron (the house server) is deployed from GitHub Actions by the reusable
+[`deploy-holocron.yml`](.github/workflows/deploy-holocron.yml), through **one self-hosted runner on the box**
+(label `holocron`) that connects outward only: no SSH from GitHub, no inbound port. Three types: `deb`, `docker`,
+`script`. Only the deploy job runs on the box, only for pushes to the default branch or `v*` tags, releases and manual
+runs on the repo itself (never for pull requests or forks), and it can use just two root helpers. It health-checks and
+fails loudly. See [`holocron-deploy.md`](holocron-deploy.md) for the contract with the box, the security rules, the
+inputs and caller examples. The runner is registered once at org level after the repos move into the org.
+
+## Holocron auto-install (superseded)
+
+**Superseded by Holocron deploy above**, kept for apps not yet migrated. An app that runs on the Holocron (the house server) and ships a server `.deb` can opt in to installing its own
 releases: the box polls GitHub over outbound HTTPS, verifies the new `.deb`, installs it, health-checks it and rolls
 back on failure, with nothing inbound and no CI access into the house. Opt-in takes two keys (a manifest on the
 release and a line in the box's own config). See [`holocron-auto-install.md`](holocron-auto-install.md),
@@ -213,7 +223,8 @@ evaluation results are in `REPO_SCOPE.md`.
 | `release-deb.yml` | A `.deb` for a standard-library-only Python app, or for a scripts-and-systemd package (file map, conffiles, maintainer scripts), built from the same files, commit and tag as its other release builds (add after the build job, or straight after the tag job in a package-only repo); see [`deb-packaging.md`](deb-packaging.md) | SoSmartButNeverPunctual, Netwatch |
 | `release-node-deb.yml` | A headless Node service as one self-contained program (Node SEA, own runtime) in an `amd64` `.deb` with systemd units, plus an optional Windows `.exe` zip, built from the app's own bundle, same commit and tag as its other release builds; see [`node-service-deb.md`](node-service-deb.md) | FileShuttle (hub/worker server; to be wired) |
 | `release-go-deb.yml` | A headless Go service as one static binary in an `amd64` `.deb` with its systemd unit, conffiles and maintainer scripts, version baked in with `-ldflags -X`, tests run first, install/remove/purge smoke test; see [`go-service-deb.md`](go-service-deb.md) | kvg-mcp-gateway |
-| `release-holocron-manifest.yml` | Opt-in step after a deb job: attaches `<deb>.sha256` and `holocron.json` (package, version, sha256, loopback health check, units, snapshot paths) to the release, so the Holocron's updater can install it; see [`holocron-auto-install.md`](holocron-auto-install.md) | none yet |
+| `deploy-holocron.yml` | Deploys an app onto the Holocron from GitHub Actions through the one self-hosted runner (`runs-on: [self-hosted, holocron]`, outward connection only): `type` `deb`, `docker` or `script`, build job on GitHub-hosted, deploy job on the box through two allowlisted root helpers, per-app concurrency, health check that fails the job; refuses pull requests and forks; see [`holocron-deploy.md`](holocron-deploy.md) | none yet |
+| `release-holocron-manifest.yml` | **Superseded** by `deploy-holocron.yml`. Opt-in step after a deb job: attaches `<deb>.sha256` and `holocron.json` (package, version, sha256, loopback health check, units, snapshot paths) to the release, so the Holocron's updater can install it; see [`holocron-auto-install.md`](holocron-auto-install.md) | none yet |
 | `release-go-gui.yml` | Wails (Go) desktop apps; optional `test_command`; optional `platforms` (default `windows,linux,macos`) to skip a platform, e.g. `windows,linux` | gameshell-deploy (gui/) |
 | `release-electron.yml` | Electron desktop apps; `app_dir` for an app in a subfolder, `skip_release_notes` when sharing a release with a plugin, optional `test_command` | sweeper, Shipwatch (app/) |
 | `release-flet.yml` | Flet desktop apps; optional `test_command` | kvgenius |

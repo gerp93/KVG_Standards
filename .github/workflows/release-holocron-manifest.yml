@@ -1,5 +1,7 @@
 name: Release (Holocron manifest)
 
+# SUPERSEDED by deploy-holocron.yml (holocron-deploy.md); kept only for apps not yet migrated off the 15-minute updater.
+#
 # Reusable workflow: opts a repo's release in to automatic install on the Holocron. It takes the .deb that
 # release-deb.yml / release-go-deb.yml / release-node-deb.yml already attached to the release, and adds two
 # assets next to it: `<deb>.sha256` and `holocron.json` (the manifest the box's updater reads: package,

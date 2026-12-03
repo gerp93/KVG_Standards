@@ -27,7 +27,9 @@ not a consumer. kvgrep and Valutique are excluded (no code yet).
 
 **Cloudflare Workers** (MCP connectors and the like) are another separate category, [`cloudflare-workers.md`](cloudflare-workers.md). Tracked here: RecipeConnector (see its section at the end).
 
-**Holocron auto-install** (an opted-in server `.deb` release installs itself on the house server, with a health check and rollback) is an opt-in standard, [`holocron-auto-install.md`](holocron-auto-install.md), with `release-holocron-manifest.yml` and `packages/holocron/holocron-updater` (drafted 2026-12-01, awaiting the owner's approval). No repo has opted in yet, so there are no per-repo rows.
+**Holocron deploy** (apps deploy onto the house server from GitHub Actions through one self-hosted org-level runner; `deploy-holocron.yml`, [`holocron-deploy.md`](holocron-deploy.md); added 2026-12-02) **replaces** the 15-minute updater below. The runner is not registered yet and no repo has migrated, so there are no per-repo rows.
+
+**Holocron auto-install (superseded)** (an opted-in server `.deb` release installs itself on the house server, with a health check and rollback) is an opt-in standard, [`holocron-auto-install.md`](holocron-auto-install.md), with `release-holocron-manifest.yml` and `packages/holocron/holocron-updater` (drafted 2026-12-01, awaiting the owner's approval). No repo has opted in yet, so there are no per-repo rows.
 
 **Static sites** (the `directory-engine` generator and the niche repos built with it) are another separate category with their own standard, [`static-sites.md`](static-sites.md). Tracked here: [directory-engine](https://github.com/gerp93/directory-engine) (engine; see its section at the end).
 

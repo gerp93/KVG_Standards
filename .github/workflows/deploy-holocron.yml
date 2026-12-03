@@ -419,6 +419,9 @@ jobs:
         env:
           EXPECTED_VERSION_INPUT: ${{ inputs.expected_version }}
         run: |
+          # GitHub runs this step as `bash -e`: without `set +e`, the first curl that gets no answer (the service was restarted
+          # a moment ago and is not listening yet) ends the step with curl's exit code instead of being retried until the timeout.
+          set +e
           set -uo pipefail
           EXPECTED="${EXPECTED_VERSION:-$EXPECTED_VERSION_INPUT}"
           BODY="$RUNNER_TEMP/health-body.json"

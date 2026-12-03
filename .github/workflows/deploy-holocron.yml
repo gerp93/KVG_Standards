@@ -1,0 +1,547 @@
+name: Deploy (Holocron)
+
+# Reusable workflow: deploys an app onto the Holocron (the house server) from GitHub Actions through the ONE
+# self-hosted runner on that box (label `holocron`). The runner connects outward to GitHub; the box has no SSH
+# access from GitHub and no inbound ports. Replaces the 15-minute updater timer (holocron-auto-install.md).
+# Design, contract with the box, security rules, caller examples: holocron-deploy.md.
+#
+#   build   (ubuntu-latest, GitHub-hosted)  validates the inputs, then per type: `deb` fetches and checks the
+#                                           release's .deb and hands it on as an artifact; `docker` checks the
+#                                           image tag exists in GHCR; `script` has nothing to build.
+#   deploy  (self-hosted, holocron)         the only job that touches the box. Installs / restarts through the
+#                                           two root helpers the box allows (no general sudo), then health-checks
+#                                           and FAILS the job if the app does not come up.
+#
+# Types:
+#   deb     fetch the .deb, `sudo holocron-install-deb`, `sudo holocron-restart-service`, health check.
+#   docker  `docker pull` from GHCR, then `docker compose up -d` (compose_file) or restart a unit (service).
+#   script  run the repo's own deploy script from a checkout of the triggering commit, then health check.
+#
+# SAFETY: this job runs code on the house server. It refuses (the jobs are skipped) unless the caller's event is
+# a push to the default branch or a `v*` tag, a published release, a workflow_dispatch on the default branch or a
+# tag, or a workflow_run of a successful default-branch run in the same repository, AND the repo is not a fork.
+# It never runs for pull_request or pull_request_target. The caller must ALSO trigger only on those events
+# (see the examples in holocron-deploy.md); do not rely on this guard alone. `github` here is the caller's context.
+#
+# The caller must grant `contents: read` and `packages: read` (a called workflow cannot ask for more than its caller
+# gives) and must not use `secrets: inherit`. The only optional secret is GHCR_TOKEN (docker, private packages that
+# the repo's GITHUB_TOKEN cannot read); it never goes in a workflow file.
+#
+# Prerequisites on the box (installed by the Holocron repo, not here): runner user `gh-runner` with home and work dir
+# under /var/lib/gh-runner/; sudo for exactly /usr/local/sbin/holocron-install-deb and
+# /usr/local/sbin/holocron-restart-service; the app's package in /etc/holocron/runner-allowed-packages and its unit
+# in /etc/holocron/runner-allowed-services; curl, python3, dpkg-deb; docker (gh-runner is in the docker group); git
+# for the script type.
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: 'App name: lowercase letters, digits, "-"; used for the concurrency group and artifact names'
+        required: true
+        type: string
+      type:
+        description: 'How the app is deployed: deb, docker or script'
+        required: true
+        type: string
+      tag:
+        description: 'deb: release tag to deploy (e.g. v1.2.3). Empty = the triggering tag or release, else the latest release. docker: also the default image tag if image_tag is empty'
+        required: false
+        type: string
+        default: ''
+      package:
+        description: 'deb: Debian package name. Empty = app. Must be in /etc/holocron/runner-allowed-packages on the box'
+        required: false
+        type: string
+        default: ''
+      deb_asset_pattern:
+        description: 'deb: glob of the release asset to install. Must match exactly one asset. Empty = <package>_*_amd64.deb'
+        required: false
+        type: string
+        default: ''
+      service:
+        description: 'systemd unit to restart (deb, docker without compose_file) and to check is-active, e.g. myapp.service. Must be in /etc/holocron/runner-allowed-services on the box'
+        required: false
+        type: string
+        default: ''
+      image:
+        description: 'docker: image without tag, ghcr.io/<this repo owner>/<name>'
+        required: false
+        type: string
+        default: ''
+      image_tag:
+        description: 'docker: image tag to pull. Empty = tag if set, else latest'
+        required: false
+        type: string
+        default: ''
+      compose_file:
+        description: 'docker: absolute path of a compose file ON THE BOX; if set the app is restarted with `docker compose up -d`, otherwise `service` is restarted'
+        required: false
+        type: string
+        default: ''
+      compose_service:
+        description: 'docker: limit `docker compose up -d` to this compose service (empty = all services in the file)'
+        required: false
+        type: string
+        default: ''
+      container:
+        description: 'docker: container name that must be running (and healthy, if the image has a healthcheck) afterwards'
+        required: false
+        type: string
+        default: ''
+      script_path:
+        description: 'script: path of the deploy script in the repo, relative to the repo root, e.g. deploy/holocron.sh. Run with bash, from the repo root'
+        required: false
+        type: string
+        default: ''
+      health_url:
+        description: 'Optional loopback health URL: http://127.0.0.1 or http://localhost, optional port and path. Must answer HTTP 200'
+        required: false
+        type: string
+        default: ''
+      health_version_field:
+        description: 'Optional top-level JSON key in the health answer that must equal the expected version. Needs health_url'
+        required: false
+        type: string
+        default: ''
+      expected_version:
+        description: 'Version the health answer must report. deb defaults to the .deb version; other types need it set if health_version_field is used'
+        required: false
+        type: string
+        default: ''
+      health_timeout_seconds:
+        description: 'How long to keep retrying the health check (5 to 600), polled every 2 seconds'
+        required: false
+        type: number
+        default: 60
+    secrets:
+      GHCR_TOKEN:
+        description: 'docker only, optional: token that can read the image in GHCR (read:packages). Default is the run''s GITHUB_TOKEN, which works for packages linked to the repo'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Keep this guard identical to the deploy job's.
+    if: >-
+      github.event.repository.fork != true &&
+      github.repository == github.event.repository.full_name &&
+      (
+        (github.event_name == 'push' &&
+          (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) ||
+           startsWith(github.ref, 'refs/tags/v'))) ||
+        (github.event_name == 'release' &&
+          github.event.release.prerelease != true &&
+          startsWith(github.ref, 'refs/tags/')) ||
+        (github.event_name == 'workflow_dispatch' &&
+          (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) ||
+           startsWith(github.ref, 'refs/tags/v'))) ||
+        (github.event_name == 'workflow_run' &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+          github.event.workflow_run.head_repository.full_name == github.repository &&
+          contains(fromJSON('["push","release","workflow_dispatch"]'), github.event.workflow_run.event))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      tag: ${{ steps.deb.outputs.tag }}
+      deb_name: ${{ steps.deb.outputs.deb_name }}
+      deb_sha256: ${{ steps.deb.outputs.deb_sha256 }}
+      deb_version: ${{ steps.deb.outputs.deb_version }}
+      artifact: ${{ steps.deb.outputs.artifact }}
+    env:
+      APP: ${{ inputs.app }}
+      TYPE: ${{ inputs.type }}
+      TAG_INPUT: ${{ inputs.tag }}
+      PACKAGE_INPUT: ${{ inputs.package }}
+      PATTERN_INPUT: ${{ inputs.deb_asset_pattern }}
+      SERVICE: ${{ inputs.service }}
+      IMAGE: ${{ inputs.image }}
+      IMAGE_TAG_INPUT: ${{ inputs.image_tag }}
+      COMPOSE_FILE: ${{ inputs.compose_file }}
+      COMPOSE_SERVICE: ${{ inputs.compose_service }}
+      CONTAINER: ${{ inputs.container }}
+      SCRIPT_PATH: ${{ inputs.script_path }}
+      HEALTH_URL: ${{ inputs.health_url }}
+      HEALTH_FIELD: ${{ inputs.health_version_field }}
+      EXPECTED_VERSION: ${{ inputs.expected_version }}
+      HEALTH_TIMEOUT: ${{ inputs.health_timeout_seconds }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - name: Validate inputs
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$APP" =~ ^[a-z0-9][a-z0-9-]{0,40}$ ]] || fail "app must be lowercase letters, digits and '-' (got '$APP')"
+          case "$TYPE" in deb|docker|script) ;; *) fail "type must be deb, docker or script (got '$TYPE')" ;; esac
+          [[ -z "$TAG_INPUT" || "$TAG_INPUT" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || fail "invalid tag '$TAG_INPUT'"
+          [[ -z "$SERVICE" || "$SERVICE" =~ ^[A-Za-z0-9@._-]+\.service$ ]] || fail "service must be a unit name like myapp.service (got '$SERVICE')"
+          if [ -n "$HEALTH_URL" ]; then
+            [[ "$HEALTH_URL" =~ ^http://(127\.0\.0\.1|localhost)(:[0-9]{1,5})?(/[A-Za-z0-9._~/%?\&=+-]*)?$ ]] \
+              || fail "health_url must be http://127.0.0.1 or http://localhost (optional port and path)"
+          fi
+          if [ -n "$HEALTH_FIELD" ]; then
+            [ -n "$HEALTH_URL" ] || fail "health_version_field needs health_url"
+            [[ "$HEALTH_FIELD" =~ ^[A-Za-z0-9_.-]+$ ]] || fail "invalid health_version_field"
+            [ "$TYPE" = deb ] || [ -n "$EXPECTED_VERSION" ] || fail "health_version_field needs expected_version for type $TYPE"
+          fi
+          [[ -z "$EXPECTED_VERSION" || "$EXPECTED_VERSION" =~ ^[A-Za-z0-9][A-Za-z0-9.+~:_-]{0,63}$ ]] || fail "invalid expected_version"
+          [[ "$HEALTH_TIMEOUT" =~ ^[0-9]+$ ]] && [ "$HEALTH_TIMEOUT" -ge 5 ] && [ "$HEALTH_TIMEOUT" -le 600 ] \
+            || fail "health_timeout_seconds must be 5 to 600"
+          [[ -z "$CONTAINER" || "$CONTAINER" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || fail "invalid container name"
+          # A deploy with no way to tell whether it worked is refused: something must be checked.
+          [ -n "$SERVICE" ] || [ -n "$HEALTH_URL" ] || [ -n "$CONTAINER" ] \
+            || fail "set at least one of service, health_url or container so the deploy can be health-checked"
+
+          case "$TYPE" in
+            deb)
+              PKG="${PACKAGE_INPUT:-$APP}"
+              [[ "$PKG" =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || fail "invalid package '$PKG'"
+              [[ -z "$PATTERN_INPUT" || "$PATTERN_INPUT" =~ ^[A-Za-z0-9._*?+-]+$ ]] || fail "invalid deb_asset_pattern"
+              ;;
+            docker)
+              [ -n "$IMAGE" ] || fail "type docker needs image"
+              LOWER_OWNER="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
+              [[ "$IMAGE" =~ ^ghcr\.io/${LOWER_OWNER}/[a-z0-9][a-z0-9._/-]*$ ]] \
+                || fail "image must be ghcr.io/${LOWER_OWNER}/<name>, lowercase, no tag (got '$IMAGE')"
+              TAG_FOR_IMAGE="${IMAGE_TAG_INPUT:-${TAG_INPUT:-latest}}"
+              [[ "$TAG_FOR_IMAGE" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$ ]] || fail "invalid image tag '$TAG_FOR_IMAGE'"
+              if [ -n "$COMPOSE_FILE" ]; then
+                [[ "$COMPOSE_FILE" =~ ^/[A-Za-z0-9._@+/-]+$ ]] && [[ "$COMPOSE_FILE/" != *"/../"* ]] \
+                  || fail "compose_file must be an absolute path on the box without '..'"
+                [[ -z "$COMPOSE_SERVICE" || "$COMPOSE_SERVICE" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || fail "invalid compose_service"
+              else
+                [ -n "$SERVICE" ] || fail "type docker needs compose_file or service to restart the app"
+              fi
+              ;;
+            script)
+              [ -n "$SCRIPT_PATH" ] || fail "type script needs script_path"
+              [[ "$SCRIPT_PATH" =~ ^[A-Za-z0-9._@+-]+(/[A-Za-z0-9._@+-]+)*$ ]] && [[ "/$SCRIPT_PATH/" != *"/../"* ]] \
+                || fail "script_path must be a relative path in the repo without '..' (got '$SCRIPT_PATH')"
+              ;;
+          esac
+          echo "Inputs OK: app=$APP type=$TYPE"
+
+      - name: Fetch and check the .deb
+        id: deb
+        if: ${{ inputs.type == 'deb' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          PKG="${PACKAGE_INPUT:-$APP}"
+          PATTERN="${PATTERN_INPUT:-${PKG}_*_amd64.deb}"
+
+          # Which release: explicit tag, else the triggering tag or release, else the latest release.
+          TAG="$TAG_INPUT"
+          if [ -z "$TAG" ] && [ "$EVENT_NAME" = release ]; then TAG="$RELEASE_TAG"; fi
+          if [ -z "$TAG" ] && [ "$REF_TYPE" = tag ]; then TAG="$REF_NAME"; fi
+          [[ -z "$TAG" || "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || fail "invalid release tag '$TAG'"
+
+          mkdir -p dist
+          if [ -n "$TAG" ]; then
+            echo "Fetching release $TAG, asset pattern '$PATTERN'"
+            gh release download "$TAG" --dir dist --pattern "$PATTERN" \
+              || fail "release $TAG not found or has no asset matching '$PATTERN' (is the release workflow finished?)"
+          else
+            echo "Fetching the latest release, asset pattern '$PATTERN'"
+            gh release download --dir dist --pattern "$PATTERN" \
+              || fail "no latest release, or it has no asset matching '$PATTERN'"
+          fi
+
+          shopt -s nullglob
+          debs=(dist/*)
+          [ "${#debs[@]}" -eq 1 ] || fail "expected exactly one asset matching '$PATTERN', found ${#debs[@]}"
+          DEB="$(basename "${debs[0]}")"
+          [[ "$DEB" =~ ^[a-z0-9][a-z0-9+.-]*_[A-Za-z0-9.+~:-]+_(amd64|all)\.deb$ ]] || fail "unexpected asset name '$DEB'"
+          [ "$(dpkg-deb -f "dist/$DEB" Package)" = "$PKG" ] || fail "Package field of $DEB is not '$PKG'"
+          ARCH="$(dpkg-deb -f "dist/$DEB" Architecture)"
+          case "$ARCH" in amd64|all) ;; *) fail "Architecture of $DEB is '$ARCH', expected amd64" ;; esac
+          VERSION="$(dpkg-deb -f "dist/$DEB" Version)"
+          SHA="$(sha256sum "dist/$DEB" | cut -d' ' -f1)"
+
+          {
+            echo "tag=$TAG"
+            echo "deb_name=$DEB"
+            echo "deb_sha256=$SHA"
+            echo "deb_version=$VERSION"
+            echo "artifact=holocron-deb-${APP}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Found $DEB (version $VERSION, sha256 $SHA)"
+
+      - name: Upload the .deb for the deploy job
+        if: ${{ inputs.type == 'deb' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.deb.outputs.artifact }}
+          path: dist/${{ steps.deb.outputs.deb_name }}
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Check the image exists in GHCR
+        if: ${{ inputs.type == 'docker' }}
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
+          GHCR_USER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          TAG="${IMAGE_TAG_INPUT:-${TAG_INPUT:-latest}}"
+          echo "::add-mask::$GHCR_TOKEN"
+          export DOCKER_CONFIG="$RUNNER_TEMP/docker-config"
+          mkdir -p "$DOCKER_CONFIG"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null
+          docker manifest inspect "$IMAGE:$TAG" >/dev/null \
+            || { echo "::error::$IMAGE:$TAG not found in GHCR (not pushed yet, or this token cannot read it)"; exit 1; }
+          rm -rf "$DOCKER_CONFIG"
+          echo "Image $IMAGE:$TAG exists"
+
+  deploy:
+    needs: build
+    # Keep this guard identical to the build job's. It is the explicit refusal for fork PRs and every
+    # pull_request / pull_request_target run: only the listed events on this repository itself get past it.
+    if: >-
+      github.event.repository.fork != true &&
+      github.repository == github.event.repository.full_name &&
+      (
+        (github.event_name == 'push' &&
+          (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) ||
+           startsWith(github.ref, 'refs/tags/v'))) ||
+        (github.event_name == 'release' &&
+          github.event.release.prerelease != true &&
+          startsWith(github.ref, 'refs/tags/')) ||
+        (github.event_name == 'workflow_dispatch' &&
+          (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) ||
+           startsWith(github.ref, 'refs/tags/v'))) ||
+        (github.event_name == 'workflow_run' &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+          github.event.workflow_run.head_repository.full_name == github.repository &&
+          contains(fromJSON('["push","release","workflow_dispatch"]'), github.event.workflow_run.event))
+      )
+    runs-on: [self-hosted, holocron]
+    timeout-minutes: 20
+    # One deploy per app at a time. A second one waits for the running one; it never cancels it.
+    concurrency:
+      group: holocron-deploy-${{ inputs.app }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    env:
+      APP: ${{ inputs.app }}
+      TYPE: ${{ inputs.type }}
+      SERVICE: ${{ inputs.service }}
+      CONTAINER: ${{ inputs.container }}
+      HEALTH_URL: ${{ inputs.health_url }}
+      HEALTH_FIELD: ${{ inputs.health_version_field }}
+      HEALTH_TIMEOUT: ${{ inputs.health_timeout_seconds }}
+      WORK_ROOT: /var/lib/gh-runner
+    steps:
+      - name: Where am I
+        run: |
+          set -euo pipefail
+          echo "runner=$RUNNER_NAME user=$(id -un) app=$APP type=$TYPE event=$GITHUB_EVENT_NAME ref=$GITHUB_REF"
+          case "$(realpath -m "$RUNNER_TEMP")/" in
+            "$WORK_ROOT"/*) ;;
+            *) echo "::error::runner temp dir '$RUNNER_TEMP' is not under $WORK_ROOT/; this is not the Holocron runner setup the workflow expects"; exit 1 ;;
+          esac
+
+      # ---------------------------------------------------------------- deb
+      - name: Download the .deb
+        if: ${{ inputs.type == 'deb' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/holocron-deb
+
+      - name: Install the .deb and restart the service
+        if: ${{ inputs.type == 'deb' }}
+        env:
+          DEB_NAME: ${{ needs.build.outputs.deb_name }}
+          DEB_SHA256: ${{ needs.build.outputs.deb_sha256 }}
+          DEB_VERSION: ${{ needs.build.outputs.deb_version }}
+          PACKAGE_INPUT: ${{ inputs.package }}
+          EXPECTED_VERSION_INPUT: ${{ inputs.expected_version }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          PKG="${PACKAGE_INPUT:-$APP}"
+          DEB="$(realpath "$RUNNER_TEMP/holocron-deb/$DEB_NAME")"
+          case "$DEB" in "$WORK_ROOT"/*) ;; *) fail "the .deb is not under $WORK_ROOT/ ($DEB); the install helper would refuse it" ;; esac
+          [ -f "$DEB" ] || fail "downloaded .deb not found at $DEB"
+          # The file came through the artifact store: prove it is the one the build job checked.
+          [ "$(sha256sum "$DEB" | cut -d' ' -f1)" = "$DEB_SHA256" ] || fail "sha256 of the downloaded .deb does not match the build job's"
+          [ "$(dpkg-deb -f "$DEB" Package)" = "$PKG" ] || fail "Package field does not match '$PKG'"
+          [ "$(dpkg-deb -f "$DEB" Version)" = "$DEB_VERSION" ] || fail "Version field does not match the build job's"
+          [[ -z "$SERVICE" || "$SERVICE" =~ ^[A-Za-z0-9@._-]+\.service$ ]] || fail "invalid service '$SERVICE'"
+
+          echo "Installing $PKG $DEB_VERSION through holocron-install-deb"
+          sudo -n /usr/local/sbin/holocron-install-deb "$DEB" \
+            || fail "holocron-install-deb refused or failed. Is '$PKG' in /etc/holocron/runner-allowed-packages on the box?"
+          if [ -n "$SERVICE" ]; then
+            echo "Restarting $SERVICE through holocron-restart-service"
+            sudo -n /usr/local/sbin/holocron-restart-service "$SERVICE" \
+              || fail "holocron-restart-service refused or failed. Is '$SERVICE' in /etc/holocron/runner-allowed-services on the box?"
+          fi
+          echo "EXPECTED_VERSION=${EXPECTED_VERSION_INPUT:-$DEB_VERSION}" >> "$GITHUB_ENV"
+          echo "DEPLOYED=$PKG $DEB_VERSION" >> "$GITHUB_ENV"
+
+      # ------------------------------------------------------------- docker
+      - name: Pull the image
+        if: ${{ inputs.type == 'docker' }}
+        env:
+          IMAGE: ${{ inputs.image }}
+          IMAGE_TAG_INPUT: ${{ inputs.image_tag }}
+          TAG_INPUT: ${{ inputs.tag }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
+          GHCR_USER: ${{ github.repository_owner }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          LOWER_OWNER="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
+          [[ "$IMAGE" =~ ^ghcr\.io/${LOWER_OWNER}/[a-z0-9][a-z0-9._/-]*$ ]] || fail "image must be ghcr.io/${LOWER_OWNER}/<name>"
+          TAG="${IMAGE_TAG_INPUT:-${TAG_INPUT:-latest}}"
+          [[ "$TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$ ]] || fail "invalid image tag '$TAG'"
+          echo "::add-mask::$GHCR_TOKEN"
+          # A private config dir for this run, so the token never lands in gh-runner's own ~/.docker.
+          CFG="$RUNNER_TEMP/docker-config"
+          rm -rf "$CFG"; mkdir -p "$CFG"; chmod 700 "$CFG"
+          printf '%s' "$GHCR_TOKEN" | docker --config "$CFG" login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null
+          docker --config "$CFG" pull "$IMAGE:$TAG"
+          rm -rf "$CFG"
+          echo "DEPLOYED=$IMAGE:$TAG" >> "$GITHUB_ENV"
+
+      - name: Restart the app (compose)
+        if: ${{ inputs.type == 'docker' && inputs.compose_file != '' }}
+        env:
+          COMPOSE_FILE: ${{ inputs.compose_file }}
+          COMPOSE_SERVICE: ${{ inputs.compose_service }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$COMPOSE_FILE" =~ ^/[A-Za-z0-9._@+/-]+$ ]] && [[ "$COMPOSE_FILE/" != *"/../"* ]] || fail "invalid compose_file"
+          [ -f "$COMPOSE_FILE" ] || fail "compose file $COMPOSE_FILE does not exist on the box"
+          if [ -n "$COMPOSE_SERVICE" ]; then
+            docker compose -f "$COMPOSE_FILE" up -d --no-build "$COMPOSE_SERVICE"
+          else
+            docker compose -f "$COMPOSE_FILE" up -d --no-build
+          fi
+
+      - name: Restart the app (unit)
+        if: ${{ inputs.type == 'docker' && inputs.compose_file == '' }}
+        run: |
+          set -euo pipefail
+          [[ "$SERVICE" =~ ^[A-Za-z0-9@._-]+\.service$ ]] || { echo "::error::invalid service '$SERVICE'"; exit 1; }
+          sudo -n /usr/local/sbin/holocron-restart-service "$SERVICE" \
+            || { echo "::error::holocron-restart-service refused or failed. Is '$SERVICE' in /etc/holocron/runner-allowed-services on the box?"; exit 1; }
+
+      # ------------------------------------------------------------- script
+      - name: Check out the repo
+        if: ${{ inputs.type == 'script' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          clean: true
+
+      - name: Run the deploy script
+        if: ${{ inputs.type == 'script' }}
+        env:
+          SCRIPT_PATH: ${{ inputs.script_path }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          HOLOCRON_APP: ${{ inputs.app }}
+          HOLOCRON_TAG: ${{ inputs.tag }}
+          HOLOCRON_SHA: ${{ github.sha }}
+          HOLOCRON_REPOSITORY: ${{ github.repository }}
+          EXPECTED_VERSION_INPUT: ${{ inputs.expected_version }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          # A tag or a manual run can point at any commit. Only run a script that is already on the default branch.
+          git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH" \
+            || fail "commit $GITHUB_SHA is not on $DEFAULT_BRANCH; refusing to run its deploy script"
+          [[ "$SCRIPT_PATH" =~ ^[A-Za-z0-9._@+-]+(/[A-Za-z0-9._@+-]+)*$ ]] && [[ "/$SCRIPT_PATH/" != *"/../"* ]] || fail "invalid script_path"
+          REAL="$(realpath "$SCRIPT_PATH")"
+          case "$REAL" in "$(realpath .)"/*) ;; *) fail "script_path resolves outside the repo" ;; esac
+          [ -f "$REAL" ] || fail "deploy script '$SCRIPT_PATH' not found in the repo"
+          echo "Running $SCRIPT_PATH at $GITHUB_SHA"
+          bash "$REAL"
+          echo "EXPECTED_VERSION=$EXPECTED_VERSION_INPUT" >> "$GITHUB_ENV"
+          echo "DEPLOYED=script $SCRIPT_PATH" >> "$GITHUB_ENV"
+
+      # ------------------------------------------------------- health check
+      - name: Health check
+        env:
+          EXPECTED_VERSION_INPUT: ${{ inputs.expected_version }}
+        run: |
+          set -uo pipefail
+          EXPECTED="${EXPECTED_VERSION:-$EXPECTED_VERSION_INPUT}"
+          BODY="$RUNNER_TEMP/health-body.json"
+          deadline=$((SECONDS + HEALTH_TIMEOUT))
+          attempt=0
+          while :; do
+            attempt=$((attempt + 1))
+            problem=""
+            if [ -n "$SERVICE" ] && ! systemctl is-active --quiet "$SERVICE"; then
+              problem="unit $SERVICE is '$(systemctl is-active "$SERVICE" 2>&1)', not active"
+            fi
+            if [ -z "$problem" ] && [ -n "$CONTAINER" ]; then
+              state="$(docker inspect --format '{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$CONTAINER" 2>&1)"
+              case "$state" in
+                running\||running\|healthy) ;;
+                *) problem="container $CONTAINER is '$state' (want running, and healthy if it has a healthcheck)" ;;
+              esac
+            fi
+            if [ -z "$problem" ] && [ -n "$HEALTH_URL" ]; then
+              code="$(curl --noproxy '*' -sS --max-time 5 -o "$BODY" -w '%{http_code}' "$HEALTH_URL" 2>/dev/null)"; rc=$?
+              [ "$rc" -eq 0 ] || code="no answer (curl exit $rc)"
+              if [ "$code" != 200 ]; then
+                problem="$HEALTH_URL answered: $code"
+              elif [ -n "$HEALTH_FIELD" ]; then
+                got="$(python3 -c 'import json,sys; v=json.load(open(sys.argv[1])).get(sys.argv[2]); print("" if v is None else v)' "$BODY" "$HEALTH_FIELD" 2>/dev/null)"
+                [ "$got" = "$EXPECTED" ] || problem="$HEALTH_URL reports $HEALTH_FIELD='$got', expected '$EXPECTED' (still running the old version?)"
+              fi
+            fi
+            if [ -z "$problem" ]; then
+              echo "Healthy after $attempt attempt(s)."
+              {
+                echo "### Holocron deploy: $APP"
+                echo "- Deployed: \`${DEPLOYED:-$APP}\`"
+                echo "- Health check passed after $attempt attempt(s)"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error title=Holocron deploy of $APP FAILED the health check::$problem (gave up after ${HEALTH_TIMEOUT}s, $attempt attempts)"
+              [ -z "$SERVICE" ] || systemctl status "$SERVICE" --no-pager --lines=0 || true
+              {
+                echo "### Holocron deploy: $APP FAILED"
+                echo "- Deployed: \`${DEPLOYED:-$APP}\`"
+                echo "- Health check failed: $problem"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            echo "Attempt $attempt: $problem; retrying in 2s"
+            sleep 2
+          done
+
+      - name: Clean up
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/holocron-deb" "$RUNNER_TEMP/docker-config" "$RUNNER_TEMP/health-body.json"

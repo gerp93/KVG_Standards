@@ -9,7 +9,7 @@ Source of truth: [gerp93/KVG_Standards](https://github.com/gerp93/KVG_Standards)
 This skill is a checklist, not a copy of the standard — always defer to that
 repo's current `README.md` / `themes-versioning.md` /
 `update-check-versioning.md` / `licensing.md` / `db-location-versioning.md`
-/ `electron-menu.md` / `secrets.md` / `game-repos.md` / `deb-packaging.md` / `node-service-deb.md` / `go-service-deb.md` / `holocron-auto-install.md` / `.github/workflows/` over anything
+/ `electron-menu.md` / `secrets.md` / `game-repos.md` / `deb-packaging.md` / `node-service-deb.md` / `go-service-deb.md` / `holocron-auto-install.md` / `holocron-deploy.md` / `.github/workflows/` over anything
 cached here.
 
 ## Docs must point back here
@@ -431,7 +431,28 @@ Applies to a headless Go service that installs on Debian/Ubuntu. Source of truth
   `MemoryMax=`, a second internet-facing service on the same box, or a gateway tool that changes something without
   the prepare/confirm pair.
 
-## Holocron auto-install (opt-in)
+## Holocron deploy (GitHub Actions to the house server)
+
+Applies to a repo whose app runs on the Holocron (the house server). Source of truth:
+[`holocron-deploy.md`](https://github.com/gerp93/KVG_Standards/blob/main/holocron-deploy.md); it **replaces** the
+15-minute updater below. Check:
+
+- Deployment goes through a caller of `deploy-holocron.yml` (`type` `deb`, `docker` or `script`) with `permissions:`
+  `contents: read` and `packages: read` and **no** `secrets: inherit`. The only runner label used for it is
+  `[self-hosted, holocron]`, and only inside that reusable workflow.
+- The caller triggers **only** on `push` (default branch or `v*` tag), `release`, `workflow_dispatch` or `workflow_run`
+  of a trusted default-branch workflow, **never** `pull_request` or `pull_request_target`.
+- The app has a health check (`service`, `health_url`, `container`), ideally with `health_version_field`.
+- The app's package and unit are in the Holocron repo's `runner-allowed-packages` / `runner-allowed-services`.
+- Not before the repo is in the org and the org runner is registered (a job with no runner just queues).
+- **Violation to flag:** SSH, a deploy key, a tunnel or an address of the box in a workflow; a self-hosted runner job
+  in an app repo outside the reusable workflow; any deploy path reachable from a pull request or a fork; a secret in a
+  workflow file; a caller that passes unvalidated user input as `script_path` or `compose_file`.
+- **Not covered yet:** automatic rollback, data snapshots, signed apt repository, arm64.
+
+## Holocron auto-install (opt-in, superseded)
+
+**Superseded by Holocron deploy above**; applies only to a repo not yet migrated.
 
 Applies **only** to a repo that ships a server `.deb` (Go, Node or scripts) meant for the Holocron, the house server,
 and whose owner wants its releases to install themselves. It is optional: manual `sudo apt install ./new.deb` stays the
@@ -444,8 +465,8 @@ default, and a repo that does not opt in is never a violation. Source of truth:
   the services that must be active, and an app whose upgrades migrate data lists its data folder in `snapshot_paths`.
 - The box's config line and the token's repo list are the owner's steps on the box; the repo never holds a token, an
   address of the house, or a deploy key.
-- **Violation to flag:** a push-style deploy into the house (SSH, a self-hosted runner, a tunnel, a deploy key or
-  an address of the box in a workflow), a repo that publishes `holocron.json` by hand instead of through the workflow,
+- **Violation to flag:** a push-style deploy into the house (SSH, a tunnel, a deploy key or
+  an address of the box in a workflow; a self-hosted runner only through `deploy-holocron.yml`), a repo that publishes `holocron.json` by hand instead of through the workflow,
   or an app opted in whose upgrade needs a conffile replaced (the box keeps its own with `--force-confold`).
 - **Not a violation:** a first install done by hand (always manual), or a repo with no opt-in.
 - **Not covered yet:** signed apt repository, artifact attestations, arm64.

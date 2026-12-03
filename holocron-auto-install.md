@@ -1,5 +1,12 @@
 # Holocron auto-install (a published release installs itself)
 
+> **Superseded.** Apps now deploy onto the Holocron from GitHub Actions through one self-hosted runner, with
+> [`holocron-deploy.md`](holocron-deploy.md) and `.github/workflows/deploy-holocron.yml`. That replaces the 15-minute
+> updater timer described below as the way to get an app onto the box. This document, `release-holocron-manifest.yml`
+> and `packages/holocron/holocron-updater` stay **only for apps that have not migrated yet**; the migration happens
+> after the org-level runner is registered and the repo is in the org (steps in `holocron-deploy.md`). Do not opt a
+> new repo in to this updater.
+
 An opt-in standard for apps that run on the Holocron, the always-on home Debian server. When a repo publishes a
 GitHub release, the box notices, installs the new `.deb`, checks that the app answers, and puts the previous
 version back if it does not. The box reaches out to GitHub over HTTPS; nothing reaches into the house.

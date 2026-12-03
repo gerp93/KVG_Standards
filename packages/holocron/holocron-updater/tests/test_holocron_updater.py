@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import holocron_updater as hu  # noqa: E402
 
 TOKEN = "github_pat_TESTONLYNOTREAL"
-REPO, PKG = "gerp93/ExampleApp", "exampleapp"
+REPO, PKG = "kvgenius/ExampleApp", "exampleapp"
 API = hu.API_BASE
 
 

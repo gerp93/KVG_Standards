@@ -35,7 +35,7 @@ instead (see below), not by keeping the Edit menu around just for that.
 
 ## Reference implementation
 
-[gerp93/RolePlaymate](https://github.com/gerp93/RolePlaymate)'s
+[kvgenius/RolePlaymate](https://github.com/kvgenius/RolePlaymate)'s
 `src/main/main.ts` (`setupApplicationMenu`) is the origin of this pattern —
 copy its shape rather than reinventing it:
 
@@ -57,7 +57,7 @@ copy its shape rather than reinventing it:
   is what makes dropping the Edit menu safe — right-click still reaches
   the same actions.
 
-[gerp93/Bracketeer](https://github.com/gerp93/Bracketeer)'s
+[kvgenius/Bracketeer](https://github.com/kvgenius/Bracketeer)'s
 `src/main/menu.ts` is a second, minimal adopter (no in-app "Guides & FAQ"
 entry, since it has no in-app help route) — a smaller reference if
 RolePlaymate's chat/lorebook-specific surface area is more than you need to

@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   worker:
-    uses: gerp93/KVG_Standards/.github/workflows/deploy-cloudflare-worker.yml@main
+    uses: kvgenius/KVG_Standards/.github/workflows/deploy-cloudflare-worker.yml@main
     with:
       node_version: '24' # match the repo's package.json engines / .nvmrc
       # working_directory: .   # where package.json and wrangler.toml live

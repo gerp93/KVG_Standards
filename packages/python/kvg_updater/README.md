@@ -14,7 +14,7 @@ Pin to a released `KVG_Standards` tag — never `@main`, see
 [`../../../update-check-versioning.md`](../../../update-check-versioning.md):
 
 ```
-kvg-updater @ git+https://github.com/gerp93/KVG_Standards.git@v0.3.0#subdirectory=packages/python/kvg_updater
+kvg-updater @ git+https://github.com/kvgenius/KVG_Standards.git@v0.3.0#subdirectory=packages/python/kvg_updater
 ```
 
 ## Usage — single-file mode (PyInstaller)
@@ -29,7 +29,7 @@ try:
 except ImportError:
     CURRENT_VERSION = "0.0.0-dev"
 
-GITHUB_REPO = "gerp93/KVGrainy"
+GITHUB_REPO = "kvgenius/KVGrainy"
 APP_NAME = "KVGrainy"
 
 def check():
@@ -52,7 +52,7 @@ from kvg_updater import (
     apply_bundle_update_and_restart,
 )
 
-GITHUB_REPO = "gerp93/KVGenius"
+GITHUB_REPO = "kvgenius/KVGenius"
 APP_NAME = "KVGenius"
 # The directory the running build lives in — one level above the
 # executable found inside it. Verify this matches your `flet build`

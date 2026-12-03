@@ -1,6 +1,6 @@
 # 1.0 readiness
 
-Attestations for [KVG_Standards' 1.0 readiness standard](https://github.com/gerp93/KVG_Standards/blob/main/app-1-0-readiness.md).
+Attestations for [KVG_Standards' 1.0 readiness standard](https://github.com/kvgenius/KVG_Standards/blob/main/app-1-0-readiness.md).
 The mechanical gates (M1–M7) are computed by the audit; this file holds the
 compat-surface declaration and the five attested gates (A1–A5).
 

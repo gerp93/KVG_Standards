@@ -2,7 +2,7 @@
 
 The source of truth for how the standards apply to a **.NET desktop app built with
 [Avalonia](https://avaloniaui.net/)** - same role as `game-repos.md` for Godot. First
-consumer: [gerp93/KVGuzzler](https://github.com/gerp93/KVGuzzler) (a PC power and
+consumer: [kvgenius/KVGuzzler](https://github.com/kvgenius/KVGuzzler) (a PC power and
 electricity-cost monitor).
 
 **Scope: Windows (`win-x64`) and Linux (`linux-x64`).** macOS is deliberately not built.
@@ -115,7 +115,7 @@ implementation, as Sweeper's `main.ts` is for Electron.
 VelopackApp.Build().Run();
 
 // Later (startup, silently; plus a "Check for updates" button in Help/About):
-var updates = new UpdateManager(new GithubSource("https://github.com/gerp93/<repo>", accessToken: null, prerelease: false));
+var updates = new UpdateManager(new GithubSource("https://github.com/kvgenius/<repo>", accessToken: null, prerelease: false));
 if (!updates.IsInstalled) return;                  // a dev run: skip, do not call the other methods
 var update = await updates.CheckForUpdatesAsync();
 if (update is null) return;                         // already current

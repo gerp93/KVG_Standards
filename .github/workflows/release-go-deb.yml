@@ -12,7 +12,7 @@ name: Release (Go service .deb)
 #
 #   go-deb:
 #     needs: version
-#     uses: gerp93/KVG_Standards/.github/workflows/release-go-deb.yml@main
+#     uses: kvgenius/KVG_Standards/.github/workflows/release-go-deb.yml@main
 #     with:
 #       version: ${{ needs.version.outputs.new_tag }}    # cut-release.yml: needs.tag.outputs.version
 #       package_name: kvg-mcp-gateway

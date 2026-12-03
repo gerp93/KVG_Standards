@@ -1,7 +1,7 @@
 # Static sites (directory engine)
 
 A new category: **static websites generated from data**, built with
-[`directory-engine`](https://github.com/gerp93/directory-engine) (a private Go
+[`directory-engine`](https://github.com/kvgenius/directory-engine) (a private Go
 generator). Each site, called a *niche*, is a small repo holding only
 config, listings and assets, named after its content (not "directory-something").
 The engine does the building, so the niche repos stay thin and never grow their
@@ -20,7 +20,7 @@ no binary to release, no server to deploy, and nothing for users to update.
 ## Rules
 
 - **Pin the engine by tag** wherever a niche builds it (`go install
-  github.com/gerp93/directory-engine/cmd/directory-engine@vX.Y.Z`). Never
+  github.com/kvgenius/directory-engine/cmd/directory-engine@vX.Y.Z`). Never
   `@main` or `@latest` in a niche repo, for the same reason theming and
   update-check pin by tag. **Interim:** the engine has no tag until its first
   `cut-tag.yml` run, so a niche may use `@main` until then (same exception
@@ -42,7 +42,7 @@ no binary to release, no server to deploy, and nothing for users to update.
 
 ## Theming (decision to confirm)
 
-[VisualAssault](https://github.com/gerp93/VisualAssault) is deliberately loud,
+[VisualAssault](https://github.com/kvgenius/VisualAssault) is deliberately loud,
 eye-searing palettes for apps. That is wrong for a public directory that wants to
 look trustworthy to searchers and to businesses buying listings. So the engine ships
 three built-in themes, **light**, **dark** and **neon**, and lets the *visitor* pick:

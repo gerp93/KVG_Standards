@@ -31,7 +31,7 @@ this, e.g. updater.py):
     except ImportError:
         CURRENT_VERSION = "0.0.0-dev"
 
-    GITHUB_REPO = "gerp93/KVGrainy"
+    GITHUB_REPO = "kvgenius/KVGrainy"
     APP_NAME = "KVGrainy"
 
     def check():
@@ -45,7 +45,7 @@ Usage — bundle mode (Flet):
         apply_bundle_update_and_restart,
     )
 
-    GITHUB_REPO = "gerp93/KVGenius"
+    GITHUB_REPO = "kvgenius/KVGenius"
     APP_NAME = "KVGenius"
     # The directory the running build lives in — one level above the
     # executable found inside it. For a Flet build this is normally the
@@ -112,7 +112,7 @@ def _asset_name_for_platform(app_name: str) -> str:
 
 def check_for_update(repo: str, app_name: str, current_version: str) -> Optional[dict]:
     """Return {"version": str, "download_url": str} if a newer release is
-    available on `repo` (e.g. "gerp93/KVGrainy") for this platform's asset,
+    available on `repo` (e.g. "kvgenius/KVGrainy") for this platform's asset,
     else None. Only ever returns non-None for a packaged (frozen) build."""
     if not is_frozen() or current_version == "0.0.0-dev":
         return None

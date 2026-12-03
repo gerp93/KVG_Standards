@@ -1,6 +1,6 @@
 [Unit]
 Description=Install published releases of opted-in apps (Holocron updater)
-Documentation=https://github.com/gerp93/KVG_Standards/blob/main/holocron-auto-install.md
+Documentation=https://github.com/kvgenius/KVG_Standards/blob/main/holocron-auto-install.md
 After=network-online.target
 Wants=network-online.target
 

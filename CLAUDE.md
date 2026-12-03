@@ -1,7 +1,7 @@
 # CLAUDE.md — KVG_Standards
 
 This repo has no application code — it's the standards source of truth for
-other gerp93 app repos. Changes here affect every repo that calls its
+other kvgenius app repos. Changes here affect every repo that calls its
 reusable workflows or uses its skill, so treat edits as a shared-API change:
 
 - Reusable workflows in `.github/workflows/` are called by tag

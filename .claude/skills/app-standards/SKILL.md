@@ -1,11 +1,11 @@
 ---
 name: app-standards
-description: gerp93 app-repo conventions — theming (VisualAssault, pinned by tag), release/CI pipelines (KVG_Standards reusable workflows), Claude Code plugins/mods (version-less, marketplace-installed, validate+test CI), self-update (kvg_updater/kvgupdate, pinned by tag), licensing (AGPL-3.0 by default), SQLite database location (kvg_dblocation, pinned by tag), secrets (never committed, OS-encrypted for user-entered keys), tests run at release (`test_command`), Electron application menu (minimal View+Help, no File/Edit/Window), Cloudflare Workers/MCP connectors (deploy on push to main, secrets stay in Cloudflare), Avalonia/.NET desktop apps (Velopack release+update, vendored VisualAssault theme and KvgDbLocation), logo & branding, release notes, VERSION_BUMP.md, per-repo TODO.md, 1.0 readiness (pass/fail gates, PRE-1.0/READY-FOR-1.0/OK-1.0/PREMATURE-1.0 verdicts), and docs linking back to KVG_Standards. Use when scaffolding a new gerp93 app repo, or auditing/retrofitting an existing one for compliance with these standards.
+description: kvgenius app-repo conventions — theming (VisualAssault, pinned by tag), release/CI pipelines (KVG_Standards reusable workflows), Claude Code plugins/mods (version-less, marketplace-installed, validate+test CI), self-update (kvg_updater/kvgupdate, pinned by tag), licensing (AGPL-3.0 by default), SQLite database location (kvg_dblocation, pinned by tag), secrets (never committed, OS-encrypted for user-entered keys), tests run at release (`test_command`), Electron application menu (minimal View+Help, no File/Edit/Window), Cloudflare Workers/MCP connectors (deploy on push to main, secrets stay in Cloudflare), Avalonia/.NET desktop apps (Velopack release+update, vendored VisualAssault theme and KvgDbLocation), logo & branding, release notes, VERSION_BUMP.md, per-repo TODO.md, 1.0 readiness (pass/fail gates, PRE-1.0/READY-FOR-1.0/OK-1.0/PREMATURE-1.0 verdicts), and docs linking back to KVG_Standards. Use when scaffolding a new kvgenius app repo, or auditing/retrofitting an existing one for compliance with these standards.
 ---
 
 # App standards
 
-Source of truth: [gerp93/KVG_Standards](https://github.com/gerp93/KVG_Standards).
+Source of truth: [kvgenius/KVG_Standards](https://github.com/kvgenius/KVG_Standards).
 This skill is a checklist, not a copy of the standard — always defer to that
 repo's current `README.md` / `themes-versioning.md` /
 `update-check-versioning.md` / `licensing.md` / `db-location-versioning.md`
@@ -15,7 +15,7 @@ cached here.
 ## Docs must point back here
 
 Every consumer repo's `README.md` and/or `CLAUDE.md` must link to
-[gerp93/KVG_Standards](https://github.com/gerp93/KVG_Standards) and state
+[kvgenius/KVG_Standards](https://github.com/kvgenius/KVG_Standards) and state
 that the repo follows it — not just scattered incidental links to one
 specific doc (a `themes-versioning.md` link buried in a dependency note
 doesn't count on its own). Someone reading the repo's own docs should be
@@ -41,7 +41,7 @@ checklists, **that's not something to solve locally in the app repo**:
 2. **Ask the human to approve the design before implementing it.** This is
    a shared-API decision — every future repo on that stack inherits
    whatever gets decided here.
-3. Once approved, add it to `gerp93/KVG_Standards` itself (the package/
+3. Once approved, add it to `kvgenius/KVG_Standards` itself (the package/
    workflow/template, plus a doc like `themes-versioning.md`/
    `update-check-versioning.md`/`licensing.md`), and update this skill so
    future audits and new repos pick it up automatically.
@@ -71,7 +71,7 @@ generalize it later" become permanent.
 
 ## Theming
 
-- Theme source is [VisualAssault](https://github.com/gerp93/VisualAssault).
+- Theme source is [VisualAssault](https://github.com/kvgenius/VisualAssault).
   There should be exactly one theme dependency per repo, pinned to a tag.
 - **Violation to flag:** a dependency on `@main` instead of `@vX.Y.Z`.
 - **Violation to flag:** a dependency on anything other than VisualAssault
@@ -144,7 +144,7 @@ user can see it, not just dropped into the README and forgotten.
 
 ## Web app identity
 
-Source of truth: [`web-app-identity.md`](https://github.com/gerp93/KVG_Standards/blob/main/web-app-identity.md).
+Source of truth: [`web-app-identity.md`](https://github.com/kvgenius/KVG_Standards/blob/main/web-app-identity.md).
 Applies to any app that serves a web page to a browser or phone (hub, dashboard, game lobby, headless build,
 Electron web mode). Required, served without sign-in: opaque 180x180 `apple-touch-icon`, `manifest.webmanifest`
 (192/512 + maskable), favicon, iOS meta tags (`apple-mobile-web-app-title`, `theme-color`, viewport), one app name,
@@ -179,7 +179,7 @@ First classify the repo — the shape of "release" differs by category:
 | Category | Signal | What it needs |
 |---|---|---|
 | Go library | `go.mod` at root, no `main` package meant to run standalone, other repos import it | `templates/cut-tag.yml` only — bare semver tag, no build |
-| Go web app | Has a `Dockerfile`, deployed via [gameshell-deploy](https://github.com/gerp93/gameshell-deploy) / DigitalOcean App Platform | `templates/ci.yml` (build+vet) only. **No** GitHub-Release-binary workflow — deploy happens on push via DO's own GitHub integration, not a release artifact. If one exists, it's vestigial; remove it. |
+| Go web app | Has a `Dockerfile`, deployed via [gameshell-deploy](https://github.com/kvgenius/gameshell-deploy) / DigitalOcean App Platform | `templates/ci.yml` (build+vet) only. **No** GitHub-Release-binary workflow — deploy happens on push via DO's own GitHub integration, not a release artifact. If one exists, it's vestigial; remove it. |
 | Desktop GUI app / plugin | Ships a binary/installer/plugin package end users download | **Both** `templates/auto-release.yml` (fires on every push to `main`) and `templates/cut-release.yml` (manual, explicit version) — see below. Calling the matching `release-*.yml` build variant (`release-python-gui.yml` for PyInstaller, `release-go-gui.yml` for Wails, `release-electron.yml` for Electron, `release-flet.yml` for Flet, `release-avalonia.yml` for Avalonia/.NET, `release-streamdeck.yml` for a Stream Deck plugin) |
 | Godot game | GDScript project (no C#/.NET), ships a native desktop export end users download | Same as Desktop GUI app/plugin, calling `release-godot.yml` — see `game-repos.md` for the full breakdown (theming and icon generation are not yet covered for this category). |
 | Claude Code plugin / mod | `.claude-plugin/plugin.json`; installed from the repo through a marketplace, no build artifact | **Both** `templates/auto-release.yml` and `templates/cut-release.yml` calling `release-claude-plugin.yml` (needs `plugin_name`), plus `templates/ci-claude-plugin.yml` as `ci.yml`. Omit `version` from the manifest and marketplace entry. Full rules: `claude-plugins.md`. With a companion Electron app in `app/`: the `*-plugin-app.yml` templates instead |
@@ -225,7 +225,7 @@ gives a real, reviewable diff instead of an empty commit — see KVGrainy's
 
 ## Claude Code plugins and mods
 
-Source of truth: [`claude-plugins.md`](https://github.com/gerp93/KVG_Standards/blob/main/claude-plugins.md).
+Source of truth: [`claude-plugins.md`](https://github.com/kvgenius/KVG_Standards/blob/main/claude-plugins.md).
 A plugin is installed from its repo through a marketplace, so most app standards
 don't apply (theming, installer, update-check, DB location, Electron items, logo
 placement are N/A).
@@ -256,8 +256,8 @@ placement are N/A).
 
 ## Cloudflare Workers (MCP connectors)
 
-Source of truth: [`cloudflare-workers.md`](https://github.com/gerp93/KVG_Standards/blob/main/cloudflare-workers.md).
-Reference repo: [gerp93/RecipeConnector](https://github.com/gerp93/RecipeConnector). No binary, so most
+Source of truth: [`cloudflare-workers.md`](https://github.com/kvgenius/KVG_Standards/blob/main/cloudflare-workers.md).
+Reference repo: [kvgenius/RecipeConnector](https://github.com/kvgenius/RecipeConnector). No binary, so most
 app standards don't apply (theming, logo placement, update-check, installer, Electron items, DB location,
 release notes, 1.0 readiness). Merging to `main` is the release.
 
@@ -275,7 +275,7 @@ release notes, 1.0 readiness). Merging to `main` is the release.
 
 ## Static sites (directory engine)
 
-Source of truth: [`static-sites.md`](https://github.com/gerp93/KVG_Standards/blob/main/static-sites.md).
+Source of truth: [`static-sites.md`](https://github.com/kvgenius/KVG_Standards/blob/main/static-sites.md).
 Two shapes: the **engine** (`directory-engine`) and **niche** repos (config + listings +
 `public/`, named after their content). Most app standards don't apply (installer,
 update-check, Electron menu, DB location, logo script, release notes, 1.0 readiness).
@@ -301,8 +301,8 @@ update-check, Electron menu, DB location, logo script, release notes, 1.0 readin
 
 ## Avalonia / .NET desktop apps
 
-Source of truth: [`dotnet-avalonia.md`](https://github.com/gerp93/KVG_Standards/blob/main/dotnet-avalonia.md).
-Windows + Linux only (no macOS). Reference app: [gerp93/KVGuzzler](https://github.com/gerp93/KVGuzzler).
+Source of truth: [`dotnet-avalonia.md`](https://github.com/kvgenius/KVG_Standards/blob/main/dotnet-avalonia.md).
+Windows + Linux only (no macOS). Reference app: [kvgenius/KVGuzzler](https://github.com/kvgenius/KVGuzzler).
 
 - **Theming**: VisualAssault's Avalonia package vendored from a release tag into
   `src/<App>/Themes/VisualAssault/` via `scripts/update-visual-assault-avalonia.sh <tag>`.
@@ -376,7 +376,7 @@ exe/zip stays in the release too — the installer is additive.
 ## Debian package (.deb)
 
 Applies to a Python app that should also install on Debian/Ubuntu machines (servers, Raspberry Pi) and whose
-runtime is standard-library-only. Source of truth: [`deb-packaging.md`](https://github.com/gerp93/KVG_Standards/blob/main/deb-packaging.md).
+runtime is standard-library-only. Source of truth: [`deb-packaging.md`](https://github.com/kvgenius/KVG_Standards/blob/main/deb-packaging.md).
 
 - A `deb` job calling `release-deb.yml` sits in **both** `auto-release.yml` and `cut-release.yml`, with
   `needs:` on the build job, so the package is built from the same commit and tag as the desktop build and is
@@ -395,7 +395,7 @@ runtime is standard-library-only. Source of truth: [`deb-packaging.md`](https://
 ## Node service as a .deb
 
 Applies to a headless Node service (a hub/worker server, no window) that should install on Debian/Ubuntu and
-optionally run on Windows. Source of truth: [`node-service-deb.md`](https://github.com/gerp93/KVG_Standards/blob/main/node-service-deb.md)
+optionally run on Windows. Source of truth: [`node-service-deb.md`](https://github.com/kvgenius/KVG_Standards/blob/main/node-service-deb.md)
 (extends `deb-packaging.md`). First consumer, not yet wired: FileShuttle's hub/worker server.
 
 - A `node-deb` job calling `release-node-deb.yml` sits in **both** `auto-release.yml` and `cut-release.yml`,
@@ -417,7 +417,7 @@ optionally run on Windows. Source of truth: [`node-service-deb.md`](https://gith
 ## Go service as a .deb
 
 Applies to a headless Go service that installs on Debian/Ubuntu. Source of truth:
-[`go-service-deb.md`](https://github.com/gerp93/KVG_Standards/blob/main/go-service-deb.md). First consumer: kvg-mcp-gateway.
+[`go-service-deb.md`](https://github.com/kvgenius/KVG_Standards/blob/main/go-service-deb.md). First consumer: kvg-mcp-gateway.
 
 - A `go-deb` job calling `release-go-deb.yml` in **both** `auto-release.yml` and `cut-release.yml`, identical inputs;
   `ci.yml` runs `ci-go.yml` (`run_tests: true`) and the same workflow with `publish: false`.
@@ -434,20 +434,25 @@ Applies to a headless Go service that installs on Debian/Ubuntu. Source of truth
 ## Holocron deploy (GitHub Actions to the house server)
 
 Applies to a repo whose app runs on the Holocron (the house server). Source of truth:
-[`holocron-deploy.md`](https://github.com/gerp93/KVG_Standards/blob/main/holocron-deploy.md); it **replaces** the
+[`holocron-deploy.md`](https://github.com/kvgenius/KVG_Standards/blob/main/holocron-deploy.md); it **replaces** the
 15-minute updater below. Check:
 
 - Deployment goes through a caller of `deploy-holocron.yml` (`type` `deb`, `docker` or `script`) with `permissions:`
   `contents: read` and `packages: read` and **no** `secrets: inherit`. The only runner label used for it is
   `[self-hosted, holocron]`, and only inside that reusable workflow.
-- The caller triggers **only** on `push` (default branch or `v*` tag), `release`, `workflow_dispatch` or `workflow_run`
-  of a trusted default-branch workflow, **never** `pull_request` or `pull_request_target`.
-- The app has a health check (`service`, `health_url`, `container`), ideally with `health_version_field`.
-- The app's package and unit are in the Holocron repo's `runner-allowed-packages` / `runner-allowed-services`.
+- The caller triggers **only** on `push` to the default branch or `workflow_run` of a trusted default-branch workflow
+  that itself ran on a push (the workflow refuses tags, releases and `workflow_dispatch`), **never** `pull_request` or
+  `pull_request_target`. A deb app's release must exist before the deploy: prefer a `workflow_run` caller on the release
+  workflow with `tag` empty.
+- The app has a health check (`service`, `health_url`), ideally with `health_version_field`. There is no `container`
+  input: the runner has no docker access.
+- The app's package and unit are in the Holocron repo's `runner-allowed-packages` / `runner-allowed-services`; a docker
+  app is in `runner-allowed-docker-apps` and its compose file lives only in the Holocron repo
+  (`/etc/holocron/compose/<app>/compose.yaml`), never in the app repo.
 - Not before the repo is in the org and the org runner is registered (a job with no runner just queues).
 - **Violation to flag:** SSH, a deploy key, a tunnel or an address of the box in a workflow; a self-hosted runner job
   in an app repo outside the reusable workflow; any deploy path reachable from a pull request or a fork; a secret in a
-  workflow file; a caller that passes unvalidated user input as `script_path` or `compose_file`.
+  workflow file; a caller that passes unvalidated user input as `script_path`; a compose file, docker flag or image name sent to the box from an app repo.
 - **Not covered yet:** automatic rollback, data snapshots, signed apt repository, arm64.
 
 ## Holocron auto-install (opt-in, superseded)
@@ -457,7 +462,7 @@ Applies to a repo whose app runs on the Holocron (the house server). Source of t
 Applies **only** to a repo that ships a server `.deb` (Go, Node or scripts) meant for the Holocron, the house server,
 and whose owner wants its releases to install themselves. It is optional: manual `sudo apt install ./new.deb` stays the
 default, and a repo that does not opt in is never a violation. Source of truth:
-[`holocron-auto-install.md`](https://github.com/gerp93/KVG_Standards/blob/main/holocron-auto-install.md).
+[`holocron-auto-install.md`](https://github.com/kvgenius/KVG_Standards/blob/main/holocron-auto-install.md).
 
 - A `holocron` job calling `release-holocron-manifest.yml` in **both** `auto-release.yml` and `cut-release.yml`,
   identical inputs, `needs:` the deb job, with `contents: write` only (never `secrets: inherit`).
@@ -478,8 +483,8 @@ ships a binary end users run directly (not a web app, not a library, not a
 Stream Deck plugin — see below).
 
 - One implementation per stack, shared and pinned — never copy-pasted:
-  - PyInstaller (Python) apps: [`packages/python/kvg_updater`](https://github.com/gerp93/KVG_Standards/tree/main/packages/python/kvg_updater), pinned in `requirements.txt` to a tag (`@vX.Y.Z`).
-  - Wails/Go apps: [`packages/go/kvgupdate`](https://github.com/gerp93/KVG_Standards/tree/main/packages/go/kvgupdate), pinned in `go.mod` to a tag.
+  - PyInstaller (Python) apps: [`packages/python/kvg_updater`](https://github.com/kvgenius/KVG_Standards/tree/main/packages/python/kvg_updater), pinned in `requirements.txt` to a tag (`@vX.Y.Z`).
+  - Wails/Go apps: [`packages/go/kvgupdate`](https://github.com/kvgenius/KVG_Standards/tree/main/packages/go/kvgupdate), pinned in `go.mod` to a tag.
   - **Current interim exception:** KVG_Standards has no tagged releases yet,
     so every consumer above is currently pinned to `@main` instead (see
     `update-check-versioning.md`'s documented exception) — don't flag this
@@ -499,14 +504,14 @@ Stream Deck plugin — see below).
     package's README).
   - Avalonia/.NET apps: **Velopack** used directly (no KVG_Standards package) — wiring and
     violations in `dotnet-avalonia.md` and the "Avalonia / .NET desktop apps" section above.
-  - Godot games: [`packages/godot/kvg_update`](https://github.com/gerp93/KVG_Standards/tree/main/packages/godot/kvg_update)
+  - Godot games: [`packages/godot/kvg_update`](https://github.com/kvgenius/KVG_Standards/tree/main/packages/godot/kvg_update)
     — **notify-only** (opens the release page, no self-replace; see the
     package's doc comment for why). Godot has no dependency manager that
     can pin a git ref, so unlike the packages above this one is
     **vendored (copied)** into `addons/kvg_update/`, not declared as a
     pinned dependency — refreshed via a per-repo
     `scripts/update-kvg-update.sh` that stamps the source commit into a
-    header comment. See `game-repos.md` and `gerp93/airport`'s copy for
+    header comment. See `game-repos.md` and `kvgenius/airport`'s copy for
     the reference version.
 - **Violation to flag:** a hand-rolled update-check/self-replace
   implementation instead of the shared package for that stack — this is
@@ -535,9 +540,9 @@ reference implementation; summary:
   version), plus the macOS-only app-name menu on `darwin`.
 - Dropping the Edit menu needs a `context-menu` webContents handler
   (cut/copy/paste/selectAll from `params.editFlags`) so those actions stay
-  reachable by right-click. [gerp93/RolePlaymate](https://github.com/gerp93/RolePlaymate)'s
+  reachable by right-click. [kvgenius/RolePlaymate](https://github.com/kvgenius/RolePlaymate)'s
   `setupApplicationMenu`/`attachContextMenu` in `src/main/main.ts` is the
-  reference; [gerp93/Bracketeer](https://github.com/gerp93/Bracketeer)'s
+  reference; [kvgenius/Bracketeer](https://github.com/kvgenius/Bracketeer)'s
   `src/main/menu.ts` is a smaller second example.
 - **Violation to flag:** an Electron repo with no `Menu.setApplicationMenu`
   call anywhere in `src/main/` (still on Electron's default menu).
@@ -589,8 +594,8 @@ this).
   user should be able to relocate it — e.g. into a cloud-synced folder —
   for backup/syncing, without losing data.
 - One implementation per stack, shared and pinned:
-  - Python apps: [`packages/python/kvg_dblocation`](https://github.com/gerp93/KVG_Standards/tree/main/packages/python/kvg_dblocation), pinned in `requirements.txt` to a tag (currently `@main`, see the interim exception in `db-location-versioning.md`).
-  - Avalonia/.NET apps: [`packages/dotnet/KvgDbLocation`](https://github.com/gerp93/KVG_Standards/tree/main/packages/dotnet/KvgDbLocation),
+  - Python apps: [`packages/python/kvg_dblocation`](https://github.com/kvgenius/KVG_Standards/tree/main/packages/python/kvg_dblocation), pinned in `requirements.txt` to a tag (currently `@main`, see the interim exception in `db-location-versioning.md`).
+  - Avalonia/.NET apps: [`packages/dotnet/KvgDbLocation`](https://github.com/kvgenius/KVG_Standards/tree/main/packages/dotnet/KvgDbLocation),
     **vendored** from a tag (not NuGet) — see "Avalonia / .NET desktop apps" above.
   - Electron apps: follow Sweeper's `src/main/dbLocation.ts` as the
     reference pattern directly — same default/effective/set/reset shape,
@@ -612,7 +617,7 @@ this).
 
 ## Secrets
 
-Source of truth: [`secrets.md`](https://github.com/gerp93/KVG_Standards/blob/main/secrets.md).
+Source of truth: [`secrets.md`](https://github.com/kvgenius/KVG_Standards/blob/main/secrets.md).
 
 - Secrets are never in a tracked file, template, fixture, README example or git history; tracked config
   holds only names (gameshell-deploy's `EXTRA_ENV_VARS`). `.gitignore` covers `.env`, `.env.*`
@@ -697,7 +702,7 @@ channel — judge it against these gates, all of which must pass:
 
 ## Repo scope tracking
 
-[`REPO_SCOPE.md`](https://github.com/gerp93/KVG_Standards/blob/main/REPO_SCOPE.md)
+[`REPO_SCOPE.md`](https://github.com/kvgenius/KVG_Standards/blob/main/REPO_SCOPE.md)
 is the map of which standards apply to which active app repo. It's a scope
 reference (what should apply, by category), not a live compliance
 snapshot — when an audit pass finds real drift, note it there (or in that

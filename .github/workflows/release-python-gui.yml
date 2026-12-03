@@ -141,7 +141,7 @@ jobs:
       # exe, so it doubles as the installer's source_dir with no extra staging.
       - name: Build Windows installer
         if: runner.os == 'Windows'
-        uses: gerp93/KVG_Standards/.github/actions/windows-installer@main
+        uses: kvgenius/KVG_Standards/.github/actions/windows-installer@main
         with:
           app_name: ${{ inputs.app_name }}
           app_version: ${{ inputs.version }}

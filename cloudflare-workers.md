@@ -2,7 +2,7 @@
 
 A category for a repo whose product is a **Cloudflare Worker**: a small server that runs on
 Cloudflare, not an app users download. First consumer:
-[RecipeConnector](https://github.com/gerp93/RecipeConnector) (an MCP server that lets Claude
+[RecipeConnector](https://github.com/kvgenius/RecipeConnector) (an MCP server that lets Claude
 read, search and save recipes in a GitHub repo, on Cloudflare's free plan).
 
 It doesn't fit the desktop-app, Go web app or Claude plugin categories: there is no binary,

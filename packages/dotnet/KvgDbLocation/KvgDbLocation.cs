@@ -1,5 +1,5 @@
 // KvgDbLocation - copy this file into your app (see README.md); do not edit the copy.
-// Source: gerp93/KVG_Standards packages/dotnet/KvgDbLocation. The re-vendor script
+// Source: kvgenius/KVG_Standards packages/dotnet/KvgDbLocation. The re-vendor script
 // stamps the source tag into the line below; fix bugs upstream, then re-run it.
 // Vendored-from: (set by scripts/update-kvg-dblocation.sh)
 //

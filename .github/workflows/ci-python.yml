@@ -21,7 +21,7 @@ on:
         type: string
         default: '3.11'
       os:
-        description: 'Runner label. Use windows-latest for a project that must also work there.'
+        description: 'GitHub-hosted runner label only (ubuntu-*, windows-*, macos-*). Use windows-latest for a project that must also work there. self-hosted or any other label is refused.'
         required: false
         type: string
         default: 'ubuntu-latest'
@@ -34,7 +34,24 @@ permissions:
   contents: read
 
 jobs:
+  # `runs-on: ${{ inputs.os }}` would let a caller pass `self-hosted` (or `holocron`) and run on the house server's
+  # runner. This job refuses anything that is not a GitHub-hosted label before the test job can start.
+  check-os:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      OS_INPUT: ${{ inputs.os }}
+    steps:
+      - name: Only GitHub-hosted runner labels
+        run: |
+          set -euo pipefail
+          if [[ "${OS_INPUT,,}" == *self-hosted* ]] || [[ ! "$OS_INPUT" =~ ^(ubuntu|windows|macos)-[A-Za-z0-9.]+(-[A-Za-z0-9.]+)*$ ]]; then
+            echo "::error::os must be a GitHub-hosted label (ubuntu-*, windows-*, macos-*), got '$OS_INPUT'. Self-hosted runners are not allowed in this workflow."
+            exit 1
+          fi
+
   test:
+    needs: check-os
     runs-on: ${{ inputs.os }}
     defaults:
       run:

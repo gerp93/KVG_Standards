@@ -10,7 +10,7 @@ page) rather than a self-replacing updater like `kvg-updater` (Python) or
 Godot has no dependency manager that can pin a git ref, so this is vendored
 into each consumer repo rather than declared as a dependency. Copy it in with
 a pinned-commit header, then keep it refreshed with a small script like
-`scripts/update-kvg-update.sh` (see `gerp93/airport` for the reference
+`scripts/update-kvg-update.sh` (see `kvgenius/airport` for the reference
 version) that re-copies from a local `KVG_Standards` checkout and stamps the
 commit it came from into a header comment. Fix bugs here upstream, not in a
 vendored copy.
@@ -21,7 +21,7 @@ vendored copy.
 var updater := preload("res://addons/kvg_update/kvg_update.gd").new()
 add_child(updater)
 updater.check_complete.connect(_on_update_check_complete)
-updater.check("gerp93/airport", ProjectSettings.get_setting("application/config/version"))
+updater.check("kvgenius/airport", ProjectSettings.get_setting("application/config/version"))
 
 func _on_update_check_complete(result: Dictionary) -> void:
 	if result.available:

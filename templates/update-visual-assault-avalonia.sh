@@ -8,7 +8,7 @@
 # Usage: scripts/update-visual-assault-avalonia.sh <tag>      e.g. v0.3.0
 set -euo pipefail
 
-REPO="gerp93/VisualAssault"
+REPO="kvgenius/VisualAssault"
 SRC_DIR="packages/avalonia/VisualAssault"
 FILES=(Themes.cs FluentMapping.cs ThemeManager.cs)
 DEST="src/TODO_AppName/Themes/VisualAssault"   # TODO: this app's path

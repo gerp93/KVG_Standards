@@ -14,7 +14,7 @@ Pin to a released `KVG_Standards` tag — see
 for the current interim `@main` exception (no tag exists yet):
 
 ```
-kvg-dblocation @ git+https://github.com/gerp93/KVG_Standards.git@main#subdirectory=packages/python/kvg_dblocation
+kvg-dblocation @ git+https://github.com/kvgenius/KVG_Standards.git@main#subdirectory=packages/python/kvg_dblocation
 ```
 
 ## Usage

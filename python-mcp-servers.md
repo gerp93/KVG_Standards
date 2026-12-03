@@ -3,7 +3,7 @@
 Standard for a repo that is a **uv-managed Python package with no GUI and no
 PyInstaller build**: an MCP server (stdio, launched by Claude Desktop or Claude
 Code), a command-line tool, or a library. First consumer:
-[ColorBookForge](https://github.com/gerp93/ColorBookForge).
+[ColorBookForge](https://github.com/kvgenius/ColorBookForge).
 
 This is its own category because nothing else fits. It isn't a desktop GUI app
 (no installer, no icon, no update-check), it isn't a Claude Code plugin (it is a

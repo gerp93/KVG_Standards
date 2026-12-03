@@ -10,7 +10,7 @@ anything wrong. The good repos already follow it; this writes it down.
 
 A secret never goes in a tracked file, a template, a test fixture, a README example, a log sample or
 git history. Tracked config holds **names** of secrets, never values:
-[gameshell-deploy](https://github.com/gerp93/gameshell-deploy)'s `deploy.conf.template` lists
+[gameshell-deploy](https://github.com/kvgenius/gameshell-deploy)'s `deploy.conf.template` lists
 `EXTRA_ENV_VARS` (names only) and `create.sh` reads each value from the operator's environment at
 run time. Use obvious placeholders in examples (`YOUR_API_KEY`), and keep a repo's real deployment
 settings in a file the repo ignores, with an `*.example` beside it (kvguzzler's `deploy.env`,

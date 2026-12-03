@@ -1,6 +1,6 @@
 # Theme versioning
 
-[VisualAssault](https://github.com/gerp93/VisualAssault) is the single
+[VisualAssault](https://github.com/kvgenius/VisualAssault) is the single
 source of truth for color themes (`themes/THEMES.md`), with generated
 packages for CSS, Tkinter, Flet, Angular, and Avalonia (C#).
 
@@ -10,10 +10,10 @@ packages for CSS, Tkinter, Flet, Angular, and Avalonia (C#).
 
 ```
 # requirements.txt — wrong, silently picks up whatever VisualAssault's tip is:
-visual-assault-tkinter @ git+https://github.com/gerp93/VisualAssault.git@main#subdirectory=packages/tkinter
+visual-assault-tkinter @ git+https://github.com/kvgenius/VisualAssault.git@main#subdirectory=packages/tkinter
 
 # right — pinned to a released version:
-visual-assault-tkinter @ git+https://github.com/gerp93/VisualAssault.git@v0.2.0#subdirectory=packages/tkinter
+visual-assault-tkinter @ git+https://github.com/kvgenius/VisualAssault.git@v0.2.0#subdirectory=packages/tkinter
 ```
 
 Same idea for npm/CSS/Angular consumers: point at a tagged ref or a
@@ -33,7 +33,7 @@ downloaded `releases/vX.Y.Z/*.zip`, not `main`.
 
 Go has no npm/pip-style git-subdirectory dependency mechanism, and CSS
 consumed by a plain HTTP server isn't "installed" at all — so for
-[gameshell-framework](https://github.com/gerp93/gameshell-framework) (which
+[gameshell-framework](https://github.com/kvgenius/gameshell-framework) (which
 serves `static/css/colors.css` to every Go game via its `/gs/` mount), the
 tag-pinning principle is applied by **vendoring a pinned copy** instead:
 
@@ -59,7 +59,7 @@ Avalonia apps use the same vendoring pattern as the Go/static consumers above:
 
 - The three files from VisualAssault's `packages/avalonia/VisualAssault/` (`Themes.cs`,
   `FluentMapping.cs`, `ThemeManager.cs`) are copied into the app, each starting with a
-  `// Vendored-from: gerp93/VisualAssault <tag> (<sha>)` line.
+  `// Vendored-from: kvgenius/VisualAssault <tag> (<sha>)` line.
 - `scripts/update-visual-assault-avalonia.sh <tag>` (from `templates/`) re-fetches them from a
   given release tag - the reviewable equivalent of bumping a pinned version string. It refuses
   `main`.

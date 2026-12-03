@@ -4,7 +4,7 @@ A headless Go service (a server with no window that runs on the house server or 
 ships as **one static binary**, packed as an `amd64` `.deb` with its systemd unit, settings file and maintainer
 scripts, attached to the repo's GitHub Release. The install is `sudo apt install ./app_1.2.3_amd64.deb`; there is
 no Go to install and no Docker. The workflow is [`.github/workflows/release-go-deb.yml`](.github/workflows/release-go-deb.yml).
-First consumer: [kvg-mcp-gateway](https://github.com/gerp93/kvg-mcp-gateway), the house server's MCP gateway. Approved 2026-11-28
+First consumer: [kvg-mcp-gateway](https://github.com/kvgenius/kvg-mcp-gateway), the house server's MCP gateway. Approved 2026-11-28
 (the owner asked for the gateway to be built in Go, which needed this stack). It is the Go sibling of
 [`node-service-deb.md`](node-service-deb.md) and extends [`deb-packaging.md`](deb-packaging.md): read those first;
 the rules not repeated here are the same.

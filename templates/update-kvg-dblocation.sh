@@ -10,7 +10,7 @@
 #   is the documented interim exception (see update-check-versioning.md).
 set -euo pipefail
 
-REPO="gerp93/KVG_Standards"
+REPO="kvgenius/KVG_Standards"
 SRC_PATH="packages/dotnet/KvgDbLocation/KvgDbLocation.cs"
 DEST="src/TODO_AppName/KvgDbLocation/KvgDbLocation.cs"   # TODO: this app's path
 

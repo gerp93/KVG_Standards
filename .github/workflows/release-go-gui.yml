@@ -191,7 +191,7 @@ jobs:
 
       - name: Build Windows installer
         if: matrix.platform == 'windows'
-        uses: gerp93/KVG_Standards/.github/actions/windows-installer@main
+        uses: kvgenius/KVG_Standards/.github/actions/windows-installer@main
         with:
           app_name: ${{ inputs.app_name }}
           app_version: ${{ inputs.version }}

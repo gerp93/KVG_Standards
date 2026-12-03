@@ -4,7 +4,7 @@
 Pull model: a systemd timer runs this once; it asks GitHub (outbound HTTPS only) for each
 configured repo's latest release, and if that release carries a holocron.json manifest and
 a newer .deb than the one installed, it verifies, installs, health-checks and, if anything
-fails, rolls back. Rules and rationale: holocron-auto-install.md in gerp93/KVG_Standards.
+fails, rolls back. Rules and rationale: holocron-auto-install.md in kvgenius/KVG_Standards.
 
 Standard library only (Python 3.9+). Never writes the GitHub token anywhere.
 """

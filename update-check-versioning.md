@@ -41,10 +41,10 @@ treat `@main` as permanent.
 
 ```
 # Python — requirements.txt, wrong:
-kvg-updater @ git+https://github.com/gerp93/KVG_Standards.git@main#subdirectory=packages/python/kvg_updater
+kvg-updater @ git+https://github.com/kvgenius/KVG_Standards.git@main#subdirectory=packages/python/kvg_updater
 
 # Python — right:
-kvg-updater @ git+https://github.com/gerp93/KVG_Standards.git@v0.3.0#subdirectory=packages/python/kvg_updater
+kvg-updater @ git+https://github.com/kvgenius/KVG_Standards.git@v0.3.0#subdirectory=packages/python/kvg_updater
 ```
 
 ```bash

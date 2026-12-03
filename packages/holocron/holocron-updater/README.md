@@ -19,7 +19,7 @@ way the other packages in this repo are vendored (see [`packages/godot/kvg_updat
 the copied `holocron_updater.py` starts with the first line
 
 ```
-# Vendored-from: gerp93/KVG_Standards packages/holocron/holocron-updater @ <commit> - do not hand-edit
+# Vendored-from: kvgenius/KVG_Standards packages/holocron/holocron-updater @ <commit> - do not hand-edit
 ```
 
 and a small script in the setup repo re-copies it from a local checkout and stamps the commit. Fix bugs here, not
@@ -35,7 +35,7 @@ python3 -m unittest discover -s packages/holocron/holocron-updater/tests -v
 ## Try it without changing anything
 
 ```bash
-sudo python3 holocron_updater.py --dry-run --repo gerp93/ExampleApp
+sudo python3 holocron_updater.py --dry-run --repo kvgenius/ExampleApp
 ```
 
 `--dry-run` checks and downloads, but installs, snapshots and rolls back nothing and does not write `status.json`.

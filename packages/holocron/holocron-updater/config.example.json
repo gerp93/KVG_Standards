@@ -1,6 +1,6 @@
 {
   "repos": [
-    { "repo": "gerp93/ExampleApp", "package": "exampleapp", "hold": false }
+    { "repo": "kvgenius/ExampleApp", "package": "exampleapp", "hold": false }
   ],
   "keep_previous": 2,
   "state_dir": "/var/lib/holocron-updater",

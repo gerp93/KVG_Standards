@@ -4,8 +4,8 @@ A Python app that is also meant to run on a Debian/Ubuntu machine (a server, a R
 tool made of scripts and systemd units, ships a `.deb` next to its other release builds, so the install is
 `sudo apt install ./app_1.2.3_all.deb` instead of cloning a repo or copying a file by hand. The workflow is
 [`.github/workflows/release-deb.yml`](.github/workflows/release-deb.yml). First users:
-[SoSmartButNeverPunctual](https://github.com/gerp93/SoSmartButNeverPunctual) (the Python shape) and
-[Netwatch](https://github.com/gerp93/Netwatch) (the system-package shape).
+[SoSmartButNeverPunctual](https://github.com/kvgenius/SoSmartButNeverPunctual) (the Python shape) and
+[Netwatch](https://github.com/kvgenius/Netwatch) (the system-package shape).
 
 ## The rule: one source, no drift
 
@@ -87,7 +87,7 @@ Add a job to **both** `auto-release.yml` and `cut-release.yml`, after the build 
 ```yaml
   deb:
     needs: release          # the GitHub Release already exists by then
-    uses: gerp93/KVG_Standards/.github/workflows/release-deb.yml@main
+    uses: kvgenius/KVG_Standards/.github/workflows/release-deb.yml@main
     with:
       version: ${{ needs.version.outputs.new_tag }}    # cut-release.yml: needs.tag.outputs.version
       package_name: sosmartbutneverpunctual

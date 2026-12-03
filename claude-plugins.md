@@ -3,7 +3,7 @@
 For a repo whose product is a [Claude Code plugin](https://code.claude.com/docs/en/plugins)
 rather than an app users download: a plugin that adds a skill, command, agent or hook,
 or a **mod**, a plugin whose code registers function hooks and draws panes, status
-lines and toasts. First consumer: [Shipwatch](https://github.com/gerp93/Shipwatch).
+lines and toasts. First consumer: [Shipwatch](https://github.com/kvgenius/Shipwatch).
 
 A plugin has no build artifact. It is installed from the repo itself through a
 marketplace, so almost everything the desktop-app standards cover (theming, installer,
@@ -24,7 +24,7 @@ types/index.d.ts                $.state contract (mods that keep state)
 `marketplace.json` makes the repo installable without a clone:
 
 ```bash
-claude plugin marketplace add gerp93/<Repo>
+claude plugin marketplace add kvgenius/<Repo>
 claude plugin install <plugin>@<marketplace>
 ```
 

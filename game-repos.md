@@ -5,7 +5,7 @@ GUI-app stacks the rest of this repo covers (PyInstaller/Wails/Electron/
 Flet). This doc is the source of truth for how the standards below apply
 to a Godot game repo — same role as `themes-versioning.md` /
 `update-check-versioning.md` for their topics. Reference implementation:
-[gerp93/airport](https://github.com/gerp93/airport).
+[kvgenius/airport](https://github.com/kvgenius/airport).
 
 ## Release / CI
 
@@ -49,7 +49,7 @@ Python/Go packages:
 - Copy `packages/godot/kvg_update/kvg_update.gd` into the consumer repo at
   `addons/kvg_update/kvg_update.gd`.
 - Keep it refreshed with a small per-repo `scripts/update-kvg-update.sh`
-  (see `gerp93/airport`'s copy for the reference version) that re-copies
+  (see `kvgenius/airport`'s copy for the reference version) that re-copies
   from a local `KVG_Standards` checkout and stamps the source commit SHA
   into a header comment — so the vendored copy always records which
   upstream commit it came from instead of drifting silently.
@@ -93,5 +93,5 @@ for what that notice needs to say.
 
 Same rule as every other consumer: the repo's `README.md` and/or
 `CLAUDE.md` must link back to
-[gerp93/KVG_Standards](https://github.com/gerp93/KVG_Standards) and state
+[kvgenius/KVG_Standards](https://github.com/kvgenius/KVG_Standards) and state
 that it follows this standard, not just link to this one doc in passing.

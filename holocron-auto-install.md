@@ -224,7 +224,7 @@ in each:
 ```yaml
   holocron:
     needs: go-deb            # the job that attached the .deb to the release
-    uses: gerp93/KVG_Standards/.github/workflows/release-holocron-manifest.yml@main
+    uses: kvgenius/KVG_Standards/.github/workflows/release-holocron-manifest.yml@main
     with:
       tag: ${{ needs.version.outputs.new_tag }}    # cut-release.yml: needs.tag.outputs.version
       package: exampleapp

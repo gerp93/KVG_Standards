@@ -103,7 +103,7 @@ func assetName(appName, version string) string {
 	return fmt.Sprintf("%s-%s-%s.%s", appName, version, platformName(), archiveExt())
 }
 
-// CheckForUpdate queries repo's (e.g. "gerp93/gameshell-deploy") latest
+// CheckForUpdate queries repo's (e.g. "kvgenius/gameshell-deploy") latest
 // GitHub Release. Returns nil (no error) if already up to date or the
 // expected asset for this platform isn't attached to the release.
 func CheckForUpdate(repo, appName, currentVersion string) (*UpdateInfo, error) {

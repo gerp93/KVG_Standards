@@ -15,25 +15,25 @@ timeline-trivia, TrackDraft, airport, KVG_RGB, radbot, RolePlaymate,
 FileShuttle, Bracketeer, hArdpoInt, KVGuzzler, Playtime-ROI). VisualAssault is the theme producer,
 not a consumer. kvgrep and Valutique are excluded (no code yet).
 
-**Claude Code plugins** are a separate category with their own standard, [`claude-plugins.md`](claude-plugins.md), and aren't part of the 19-app matrix below. Tracked here: [Shipwatch](https://github.com/gerp93/Shipwatch) (mod; build/PR dashboard; wired 2026-10-05 — see its section at the end).
+**Claude Code plugins** are a separate category with their own standard, [`claude-plugins.md`](claude-plugins.md), and aren't part of the 19-app matrix below. Tracked here: [Shipwatch](https://github.com/kvgenius/Shipwatch) (mod; build/PR dashboard; wired 2026-10-05 — see its section at the end).
 
-**Debian-package tools** (headless scripts + systemd timers, shipped as a `.deb`, no GUI) are another separate category, covered by [`deb-packaging.md`](deb-packaging.md) (theming, logo, update-check, installer, menu and DB location are N/A). Tracked here: [Netwatch](https://github.com/gerp93/Netwatch) (home-network monitor for the house server; added 2026-11-18, see its section at the end).
+**Debian-package tools** (headless scripts + systemd timers, shipped as a `.deb`, no GUI) are another separate category, covered by [`deb-packaging.md`](deb-packaging.md) (theming, logo, update-check, installer, menu and DB location are N/A). Tracked here: [Netwatch](https://github.com/kvgenius/Netwatch) (home-network monitor for the house server; added 2026-11-18, see its section at the end).
 
-**Server infrastructure / config repos** (rebuild kits for a machine: bootstrap scripts, systemd units, Docker Compose, runbooks; no app, nothing versioned or released) have **no KVG_Standards category yet**; they are audited against the all-repo rules only (licensing, secrets, `TODO.md`, docs linking back). Tracked here: [Holocron](https://github.com/gerp93/Holocron) (house-server rebuild kit; added 2026-11-23, see its section at the end).
+**Server infrastructure / config repos** (rebuild kits for a machine: bootstrap scripts, systemd units, Docker Compose, runbooks; no app, nothing versioned or released) have **no KVG_Standards category yet**; they are audited against the all-repo rules only (licensing, secrets, `TODO.md`, docs linking back). Tracked here: [Holocron](https://github.com/kvgenius/Holocron) (house-server rebuild kit; added 2026-11-23, see its section at the end).
 
 **Node services shipped as a `.deb`** (a headless server as one self-contained program with its own Node runtime, `amd64` package with systemd units, optional Windows `.exe`) are covered by [`node-service-deb.md`](node-service-deb.md) and `release-node-deb.yml` (approved 2026-11-27). FileShuttle's hub/worker server will be the first consumer; not yet wired.
 
-**Go services shipped as a `.deb`** (one static binary, `amd64` package with a systemd unit) are covered by [`go-service-deb.md`](go-service-deb.md) and `release-go-deb.yml` (approved 2026-11-28), which also sets the rules for a box's one internet-facing service, its remote MCP gateway. Tracked here: [kvg-mcp-gateway](https://github.com/gerp93/kvg-mcp-gateway) (the house server's MCP gateway; added 2026-11-28, see its section at the end).
+**Go services shipped as a `.deb`** (one static binary, `amd64` package with a systemd unit) are covered by [`go-service-deb.md`](go-service-deb.md) and `release-go-deb.yml` (approved 2026-11-28), which also sets the rules for a box's one internet-facing service, its remote MCP gateway. Tracked here: [kvg-mcp-gateway](https://github.com/kvgenius/kvg-mcp-gateway) (the house server's MCP gateway; added 2026-11-28, see its section at the end).
 
 **Cloudflare Workers** (MCP connectors and the like) are another separate category, [`cloudflare-workers.md`](cloudflare-workers.md). Tracked here: RecipeConnector (see its section at the end).
 
-**Holocron deploy** (apps deploy onto the house server from GitHub Actions through one self-hosted org-level runner; `deploy-holocron.yml`, [`holocron-deploy.md`](holocron-deploy.md); added 2026-12-02) **replaces** the 15-minute updater below. The runner is not registered yet and no repo has migrated, so there are no per-repo rows.
+**Holocron deploy** (apps deploy onto the house server from GitHub Actions through one self-hosted org-level runner; `deploy-holocron.yml`, [`holocron-deploy.md`](holocron-deploy.md); added 2026-12-02) **replaces** the 15-minute updater below. The org runner is registered (runner group `holocron`); the workflow was hardened 2026-12-02 (push to the default branch only, environment `holocron`, docker through a root helper) and no repo has migrated yet, so there are no per-repo rows.
 
 **Holocron auto-install (superseded)** (an opted-in server `.deb` release installs itself on the house server, with a health check and rollback) is an opt-in standard, [`holocron-auto-install.md`](holocron-auto-install.md), with `release-holocron-manifest.yml` and `packages/holocron/holocron-updater` (drafted 2026-12-01, awaiting the owner's approval). No repo has opted in yet, so there are no per-repo rows.
 
-**Static sites** (the `directory-engine` generator and the niche repos built with it) are another separate category with their own standard, [`static-sites.md`](static-sites.md). Tracked here: [directory-engine](https://github.com/gerp93/directory-engine) (engine; see its section at the end).
+**Static sites** (the `directory-engine` generator and the niche repos built with it) are another separate category with their own standard, [`static-sites.md`](static-sites.md). Tracked here: [directory-engine](https://github.com/kvgenius/directory-engine) (engine; see its section at the end).
 
-**Python MCP servers / headless uv packages** are another separate category with their own standard, [`python-mcp-servers.md`](python-mcp-servers.md) (no GUI, so theming, logo, update-check and installer are N/A). Tracked here: [ColorBookForge](https://github.com/gerp93/ColorBookForge) (MCP server for KDP coloring-book interiors; added 2026-11-18, first consumer of `release-python-mcp.yml` and `ci-python.yml`).
+**Python MCP servers / headless uv packages** are another separate category with their own standard, [`python-mcp-servers.md`](python-mcp-servers.md) (no GUI, so theming, logo, update-check and installer are N/A). Tracked here: [ColorBookForge](https://github.com/kvgenius/ColorBookForge) (MCP server for KDP coloring-book interiors; added 2026-11-18, first consumer of `release-python-mcp.yml` and `ci-python.yml`).
 
 **Tooling note (2026-08-17):** the scheduled audit that maintains this file
 checks each repo's "Automatically delete head branches" setting as part of
@@ -50,21 +50,21 @@ That check has been skipped every run since; a human (or a session with
 | KVGrainy | Python/PyInstaller GUI | Yes | Yes | Yes | N/A — not Electron | Yes | Yes | Yes | N/A | Yes |
 | KVGroove | Python/PyInstaller GUI | Yes | Yes | Yes | N/A — not Electron | Yes | Yes | Yes | N/A | Yes |
 | gameshell-deploy (`gui/`) | Go/Wails GUI | Yes | Yes | Yes | N/A — not Electron | Yes | Yes | Yes | N/A | Yes |
-| Sweeper | Electron GUI | Yes | Yes | Yes | Fixed 2026-10-05 — [PR #58](https://github.com/gerp93/Sweeper/pull/58) merged ([PR #30](https://github.com/gerp93/Sweeper/pull/30), the earlier attempt, was closed unmerged), ports RolePlaymate/Bracketeer's `setupApplicationMenu`/`attachContextMenu` pattern into new `src/main/menu.ts` | Yes | Yes | Yes | Yes — now includes the file-size display next to the path | Yes |
+| Sweeper | Electron GUI | Yes | Yes | Yes | Fixed 2026-10-05 — [PR #58](https://github.com/kvgenius/Sweeper/pull/58) merged ([PR #30](https://github.com/kvgenius/Sweeper/pull/30), the earlier attempt, was closed unmerged), ports RolePlaymate/Bracketeer's `setupApplicationMenu`/`attachContextMenu` pattern into new `src/main/menu.ts` | Yes | Yes | Yes | Yes — now includes the file-size display next to the path | Yes |
 | KVG_Converter | Python/PyInstaller GUI | Yes | Yes | Yes | N/A — not Electron | Yes | Yes | Yes | N/A | Yes |
-| KVGenius | Electron GUI — **reclassified 2026-09-28**, see below | Yes | Yes | Yes | Yes — `src/main/menu.ts` matches the standard exactly (View+Help only, context-menu fallback) | TBD — still no `assets/logo.png`/`build/icon.png`; `main.ts`/`package.json` reference a `build/icon.png` that doesn't exist yet; TODO.md itself documents this and says not to fabricate artwork | Yes (inherits `release-electron.yml`'s patch job) | Yes | Yes — `src/main/dbLocation.ts`, now with file-size display ([PR #45](https://github.com/gerp93/KVGenius/pull/45)) | Yes |
+| KVGenius | Electron GUI — **reclassified 2026-09-28**, see below | Yes | Yes | Yes | Yes — `src/main/menu.ts` matches the standard exactly (View+Help only, context-menu fallback) | TBD — still no `assets/logo.png`/`build/icon.png`; `main.ts`/`package.json` reference a `build/icon.png` that doesn't exist yet; TODO.md itself documents this and says not to fabricate artwork | Yes (inherits `release-electron.yml`'s patch job) | Yes | Yes — `src/main/dbLocation.ts`, now with file-size display ([PR #45](https://github.com/kvgenius/KVGenius/pull/45)) | Yes |
 | KVGauge | Stream Deck plugin | TBD — needs a decision, see below | Yes | N/A by design | N/A — not Electron | N/A-shaped — plugin uses its own `manifest.json` icon conventions, not the generic checklist; already populated | Yes | Yes | N/A | Yes |
 | gameshell-framework | Go library | Yes (vendored CSS, covers card-judge + timeline-trivia) | Yes | N/A | N/A — not Electron | N/A — library, no shipped app surface | N/A — tag-only release, no build | N/A | N/A | Yes |
 | card-judge | Go web app | Yes (inherits from gameshell-framework) | Yes | N/A — deployed via DO push, no client binary | N/A — not Electron | TBD — only a favicon, no `assets/logo.png`; low priority per web-app category | N/A — CI gate only, no release pipeline | N/A | N/A — uses MariaDB (server-side), not SQLite | Yes |
 | timeline-trivia | Go web app | Yes (inherits from gameshell-framework) | Yes | N/A | N/A — not Electron | TBD — no `assets/logo.png`/README hero image, only a `favicon.png`; low priority per web-app category | N/A | N/A | N/A — uses MariaDB (server-side, `go-sql-driver/mysql`), not SQLite | Yes |
-| TrackDraft | Electron GUI | Yes | Yes | Yes | Fix opened 2026-09-14 — [PR #9](https://github.com/gerp93/TrackDraft/pull/9) (draft), ports RolePlaymate/Bracketeer/Sweeper's `setupApplicationMenu`/`attachContextMenu` pattern into new `src/main/menu.ts` | Yes — resolved 2026-08-15, see below | Yes | Yes | Yes | Yes |
-| RolePlaymate | Electron GUI | Yes | Yes | Yes | Yes — origin of the standard (`setupApplicationMenu`/`attachContextMenu` in `src/main/main.ts`); see `electron-menu.md`. Re-verified 2026-09-28 intact after the group-chat DB migration. | TBD — no `assets/logo.png` at all; the in-app logo `<img>` tags degrade gracefully (hidden on load failure) rather than showing a broken image or a fabricated placeholder | Yes | Yes | Yes — now includes the file-size display next to the path ([PR #26](https://github.com/gerp93/RolePlaymate/pull/26)) | Yes |
+| TrackDraft | Electron GUI | Yes | Yes | Yes | Fix opened 2026-09-14 — [PR #9](https://github.com/kvgenius/TrackDraft/pull/9) (draft), ports RolePlaymate/Bracketeer/Sweeper's `setupApplicationMenu`/`attachContextMenu` pattern into new `src/main/menu.ts` | Yes — resolved 2026-08-15, see below | Yes | Yes | Yes | Yes |
+| RolePlaymate | Electron GUI | Yes | Yes | Yes | Yes — origin of the standard (`setupApplicationMenu`/`attachContextMenu` in `src/main/main.ts`); see `electron-menu.md`. Re-verified 2026-09-28 intact after the group-chat DB migration. | TBD — no `assets/logo.png` at all; the in-app logo `<img>` tags degrade gracefully (hidden on load failure) rather than showing a broken image or a fabricated placeholder | Yes | Yes | Yes — now includes the file-size display next to the path ([PR #26](https://github.com/kvgenius/RolePlaymate/pull/26)) | Yes |
 | airport | Godot game | Not yet covered (see `game-repos.md`) | Yes | Yes (`packages/godot/kvg_update`, vendored, notify-only) | N/A — not Electron | Not yet covered (see `game-repos.md`) | Yes | Yes | N/A | Yes |
 | KVG_RGB | Python CLI + pywebview desktop GUI (Flask embedded as local content layer) — now effectively Python/PyInstaller GUI-shaped, see below | Yes — VisualAssault vendored 2026-08-15 | Yes — LICENSE (AGPL-3.0) added 2026-08-15 | Yes — `kvg_updater` wrapper added 2026-08-15 | N/A — not Electron | TBD — still no logo/icon assets anywhere | Yes — `release-python-gui.yml` wired 2026-08-15 | Yes — added 2026-08-15 | Yes — `kvg_dblocation` wired 2026-08-15 | Yes (predates template, but present) |
 | radbot | Python hardware/robotics control stack (Pi + simulator) — no existing category match, see below | TBD | TBD | TBD | N/A — not Electron | TBD | TBD | TBD | N/A | No |
-| FileShuttle | Electron GUI | Yes (`themes.css` vendored @ `v0.2.0`) | Yes (AGPL-3.0) | Yes (`electron-updater`) | Fixed 2026-09-19 — [PR #19](https://github.com/gerp93/FileShuttle/pull/19) merged ports RolePlaymate/Bracketeer's `setupApplicationMenu`/`attachContextMenu` pattern; previously no `Menu.setApplicationMenu` call at all (only a `Tray` context menu) | Yes (2026-09-14 check) — `assets/logo.png` in README, `assets/icon.png` set as `BrowserWindow`/`Tray` icon, `src/renderer/components/Layout.tsx` uses the generated logo in the nav rail, `build/icon.png` generated by `scripts/generate-icons.js` for electron-builder's packaged-binary icon | Yes (2026-09-14 check) — inherited automatically via `release-electron.yml@main`'s `release-notes` patch job, nothing repo-local to wire | Yes | Yes — see fix below | Yes |
+| FileShuttle | Electron GUI | Yes (`themes.css` vendored @ `v0.2.0`) | Yes (AGPL-3.0) | Yes (`electron-updater`) | Fixed 2026-09-19 — [PR #19](https://github.com/kvgenius/FileShuttle/pull/19) merged ports RolePlaymate/Bracketeer's `setupApplicationMenu`/`attachContextMenu` pattern; previously no `Menu.setApplicationMenu` call at all (only a `Tray` context menu) | Yes (2026-09-14 check) — `assets/logo.png` in README, `assets/icon.png` set as `BrowserWindow`/`Tray` icon, `src/renderer/components/Layout.tsx` uses the generated logo in the nav rail, `build/icon.png` generated by `scripts/generate-icons.js` for electron-builder's packaged-binary icon | Yes (2026-09-14 check) — inherited automatically via `release-electron.yml@main`'s `release-notes` patch job, nothing repo-local to wire | Yes | Yes — see fix below | Yes |
 | Bracketeer | Electron GUI | Yes (`themes.css` vendored @ `v0.2.0`, same pattern as FileShuttle) | Yes (AGPL-3.0) | Yes — `electron-updater` wired in `src/main/main.ts` (`setupAutoUpdater`/`checkForUpdatesNow`), and (2026-09-13) actually surfaced in the Settings UI with a "Check for Updates" button, version display, and status messages — was previously wired but not exposed | Yes — added 2026-09-13, adopting the pattern from RolePlaymate (`src/main/menu.ts`); second adopter after RolePlaymate itself | TBD — no `assets/logo.png` at all; `scripts/generate-icons.js` exists and matches the standard Node/sharp script but has nothing to run against yet (its own header comment says so); gap is tracked in Bracketeer's own `TODO.md` | Yes — `auto-release.yml`/`cut-release.yml` both call `release-electron.yml@main`, which patches release notes automatically | Yes | Yes — `src/main/dbLocation.ts` follows Sweeper's reference pattern, Settings UI exposes current path/choose existing/choose new/reset | Yes |
-| hArdpoInt | Electron GUI — **new repo, added to scope 2026-09-28** | Yes — vendored via `scripts/update-visual-assault-css.sh`, pinned `v0.2.0` | Yes (AGPL-3.0, all deps checked clean) | Yes (`electron-updater`, silent check + Help-menu item) | Fix opened, not yet merged — [PR #1](https://github.com/gerp93/hArdpoInt/pull/1) (draft) adds the missing context-menu fallback for cut/copy/paste/select-all and gates dev-tools menu items behind `!app.isPackaged`; the View+Help template itself was already correct | Yes — full placement checklist verified (source mark, `scripts/generate-icons.js`, README image, in-app window icon, in-app UI usage, packaged-binary icon) | Yes (inherits `release-electron.yml`'s patch job) | Yes | N/A — no SQLite; persists a single JSON config file (`app-config.json` in Electron `userData`) with mount configs only | Yes |
+| hArdpoInt | Electron GUI — **new repo, added to scope 2026-09-28** | Yes — vendored via `scripts/update-visual-assault-css.sh`, pinned `v0.2.0` | Yes (AGPL-3.0, all deps checked clean) | Yes (`electron-updater`, silent check + Help-menu item) | Fix opened, not yet merged — [PR #1](https://github.com/kvgenius/hArdpoInt/pull/1) (draft) adds the missing context-menu fallback for cut/copy/paste/select-all and gates dev-tools menu items behind `!app.isPackaged`; the View+Help template itself was already correct | Yes — full placement checklist verified (source mark, `scripts/generate-icons.js`, README image, in-app window icon, in-app UI usage, packaged-binary icon) | Yes (inherits `release-electron.yml`'s patch job) | Yes | N/A — no SQLite; persists a single JSON config file (`app-config.json` in Electron `userData`) with mount configs only | Yes |
 | KVGuzzler | Avalonia/.NET GUI — **new repo, added to scope 2026-10-18**, see [`dotnet-avalonia.md`](dotnet-avalonia.md) | Yes — VisualAssault Avalonia package, vendored from a tag | Yes (AGPL-3.0 planned; deps to check) | Yes — Velopack, used directly | N/A by design — no menu bar, in-window Help/About | TBD — needs real artwork, not fabricated | Yes (inherits `release-avalonia.yml`'s install-instructions patch step) | Yes | Yes — `packages/dotnet/KvgDbLocation`, vendored | Yes |
 | Playtime-ROI | Electron GUI — **new repo, added to scope 2026-11-16** | Yes — `themes.css` vendored via `scripts/update-visual-assault-css.sh` | Yes (AGPL-3.0) | Yes (`electron-updater`) | Yes — `src/main/menu.ts` (View+Help, dev-tools gated) | TBD — no `assets/logo.png` yet; `scripts/generate-icons.js` wired but inert; tracked in its `TODO.md`, not fabricated | Yes (`auto-release.yml`/`cut-release.yml` call `release-electron.yml@main`) | Yes | Yes — `src/main/dbLocation.ts`, Settings UI (`node:sqlite`) | Yes |
 
@@ -90,7 +90,7 @@ mechanical fix found; items still needing a human decision are marked
 
 ### KVGrainy
 - [x] Migrate `updater.py` to a thin wrapper around `kvg_updater` — see
-  [PR #19](https://github.com/gerp93/KVGrainy/pull/19). Pinned `@main`
+  [PR #19](https://github.com/kvgenius/KVGrainy/pull/19). Pinned `@main`
   (KVG_Standards has no tagged releases yet, see
   `update-check-versioning.md`'s interim-exception note); switch to a tag
   once one exists.
@@ -106,10 +106,10 @@ mechanical fix found; items still needing a human decision are marked
 ### KVGroove
 - [x] Added `kvg-updater` (`@main`, no tag yet), an `updater.py` wrapper,
   and a "Check for Updates..." Help-menu entry + startup check — see
-  [PR #5](https://github.com/gerp93/KVGroove/pull/5). Also fixed a missing
+  [PR #5](https://github.com/kvgenius/KVGroove/pull/5). Also fixed a missing
   `version_file: _version.py` on both release workflows in the same PR
   (without it, `CURRENT_VERSION` could never resolve past `"0.0.0-dev"`).
-- **2026-08-07 re-audit** — [PR #6](https://github.com/gerp93/KVGroove/pull/6) (draft):
+- **2026-08-07 re-audit** — [PR #6](https://github.com/kvgenius/KVGroove/pull/6) (draft):
   - [x] Added missing `TODO.md` and `VERSION_BUMP.md`, added a README
     pointer stating the repo follows KVG_Standards (previously absent).
   - [ ] **Needs a human decision**: logo & branding fails the full
@@ -120,17 +120,17 @@ mechanical fix found; items still needing a human decision are marked
     passed to `release-python-gui.yml` in either workflow. Needs a real
     source mark designed before the KVGrainy-style icon plumbing can be
     wired in.
-- **2026-08-17 re-audit**: [PR #6](https://github.com/gerp93/KVGroove/pull/6)
+- **2026-08-17 re-audit**: [PR #6](https://github.com/kvgenius/KVGroove/pull/6)
   merged, but it turned out to be docs-only (`TODO.md`/`VERSION_BUMP.md`/
   README pointer) — the logo & branding gap above is untouched and still
   needs the same human decision. Everything else (theming pinned `@v0.2.0`,
   licensing, update-check wiring) re-checked, still compliant.
 
 ### gameshell-deploy (Wails GUI)
-- [x] Added `github.com/gerp93/KVG_Standards/packages/go/kvgupdate` (pinned
+- [x] Added `github.com/kvgenius/KVG_Standards/packages/go/kvgupdate` (pinned
   `@main`, interim exception) to `gui/go.mod`, wired via
   `App.CheckForUpdate`/`ApplyUpdate` + a header button — see
-  [PR #13](https://github.com/gerp93/gameshell-deploy/pull/13) (draft).
+  [PR #13](https://github.com/kvgenius/gameshell-deploy/pull/13) (draft).
   `go build`, `wails generate module`, and `tsc --noEmit` all verified
   clean.
 - [ ] **Before relying on this**: verify it against a real tagged release —
@@ -146,7 +146,7 @@ mechanical fix found; items still needing a human decision are marked
   re-vendor script for `gui/frontend/src/themes.css` (values were already
   byte-identical to VisualAssault `@v0.2.0`, now formally vendored/pinned)
   — same PR #13.
-- [x] Added `LICENSE` (AGPL-3.0) — [gameshell-deploy #12](https://github.com/gerp93/gameshell-deploy/pull/12),
+- [x] Added `LICENSE` (AGPL-3.0) — [gameshell-deploy #12](https://github.com/kvgenius/gameshell-deploy/pull/12),
   merged 2026-08-14.
 - [x] **2026-08-07 re-audit**, same PR #13: added missing `TODO.md`/
   `VERSION_BUMP.md`; added a README "Standards" section (previously no
@@ -185,7 +185,7 @@ mechanical fix found; items still needing a human decision are marked
   a zip, extract it, run the exe inside" — closes the human-flagged gap
   above. None of this has been run against a real tagged gameshell-deploy
   release yet; verify end-to-end (ideally on Windows) before relying on it
-  silently. See gerp93/gameshell-deploy's matching `claude/game-shell-deploy-cleanup-0xynn7`
+  silently. See kvgenius/gameshell-deploy's matching `claude/game-shell-deploy-cleanup-0xynn7`
   branch for the app-side half of this (the `App.GetOpsDir`/`ApplyUpdate`
   wiring and the `create.sh`/`templates/setup.sh` revert below).
 
@@ -236,7 +236,7 @@ mechanical fix found; items still needing a human decision are marked
 polish, dialog-focus fix, loading-screen-on-launch, startup-diagnostic
 logging, a startup watchdog + its own follow-up fix, and the Electron
 28→44 upgrade):
-- [x] **Electron version: confirmed current.** [PR #18](https://github.com/gerp93/FileShuttle/pull/18)
+- [x] **Electron version: confirmed current.** [PR #18](https://github.com/kvgenius/FileShuttle/pull/18)
   (merged) bumped `electron` `^28.0.0` → `^44.0.0` (current per `npm view
   electron version` at audit time) and `electron-builder` 24→26 for
   compatibility, as the live test case named in `electron-versioning.md`
@@ -248,7 +248,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
 - [x] **Application menu: still the flagged gap, now fixed.** None of the
   6 recent commits touched `src/main/main.ts`'s menu setup — confirmed by
   reading it directly, no `Menu.setApplicationMenu` call existed anywhere
-  in `src/main/`. Opened [PR #19](https://github.com/gerp93/FileShuttle/pull/19)
+  in `src/main/`. Opened [PR #19](https://github.com/kvgenius/FileShuttle/pull/19)
   (draft): new `src/main/menu.ts` ports RolePlaymate/Bracketeer's
   `setupApplicationMenu()`/`attachContextMenu()` verbatim (View + Help
   only, macOS app-name menu, right-click cut/copy/paste/select-all
@@ -281,7 +281,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
 ### Sweeper
 - [x] Re-vendored `src/renderer/themes.css` from VisualAssault
   `packages/css/themes.css` @ `v0.2.0` — see
-  [PR #18](https://github.com/gerp93/Sweeper/pull/18) (draft). The old copy
+  [PR #18](https://github.com/kvgenius/Sweeper/pull/18) (draft). The old copy
   was confirmed stale: missing `--color-surface`/`--color-border`/
   `--color-text-muted`/`--color-accent-muted` on all 14 theme blocks, and
   had no header comment. Straight overwrite (no "Classic" section here,
@@ -289,7 +289,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   source tag.
 - [x] Update-check: confirmed already best-in-class (`electron-updater` in
   `src/main/main.ts`) — nothing to do.
-- [x] Added `LICENSE` (AGPL-3.0) — see [PR #17](https://github.com/gerp93/Sweeper/pull/17), merged.
+- [x] Added `LICENSE` (AGPL-3.0) — see [PR #17](https://github.com/kvgenius/Sweeper/pull/17), merged.
 - [x] Already has a working SQLite relocate feature (`src/main/dbLocation.ts`)
   — this became the reference pattern written up in
   `db-location-versioning.md`.
@@ -311,7 +311,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   See `db-location-versioning.md`'s expanded write-up and FileShuttle's
   REPO_SCOPE entry for the full mechanism.
 - [x] Re-checked newer standards (2026-08-07 audit), all now fixed in
-  [PR #18](https://github.com/gerp93/Sweeper/pull/18) (**merged
+  [PR #18](https://github.com/kvgenius/Sweeper/pull/18) (**merged
   2026-08-07** — corrected below; this file previously said "draft/open",
   which was stale):
   neither `README.md` nor a `CLAUDE.md` mentioned KVG_Standards at all
@@ -332,7 +332,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
     `main` and were unaffected by the recent feature commits.
   - [x] **Application menu gap (flagged 2026-09-13, confirmed still
     present)** — fixed in
-    [PR #30](https://github.com/gerp93/Sweeper/pull/30) (draft): ported
+    [PR #30](https://github.com/kvgenius/Sweeper/pull/30) (draft): ported
     RolePlaymate/Bracketeer's `setupApplicationMenu`/`attachContextMenu`
     pattern verbatim into a new `src/main/menu.ts` (View + Help only, macOS
     app-name menu, right-click context menu for cut/copy/paste/select-all),
@@ -357,7 +357,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   logo/branding, and docs-pointer all still compliant. Two gaps found:
   - [x] **Fixed**: still no `Menu.setApplicationMenu` anywhere in
     `src/main/` (the gap first flagged 2026-09-13) — merged 2026-10-05 as
-    [PR #58](https://github.com/gerp93/Sweeper/pull/58) (was draft at audit time), adding an
+    [PR #58](https://github.com/kvgenius/Sweeper/pull/58) (was draft at audit time), adding an
     explicit View+Help template (dev tools gated behind `!app.isPackaged`,
     zoom, fullscreen; Help has repo/issues links + version; macOS app-name
     menu) plus a `context-menu` handler for cut/copy/paste/select-all,
@@ -375,10 +375,10 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
 - [x] Added `visual-assault-tkinter` + a theme picker (`theming.py`,
   adapted for plain `tk` widgets rather than `ttk` since this UI doesn't
   use `ttk`), plus `kvg-updater` + an `updater.py` wrapper and a Help
-  menu — see [PR #5](https://github.com/gerp93/KVG_Converter/pull/5).
+  menu — see [PR #5](https://github.com/kvgenius/KVG_Converter/pull/5).
   Not exercised live (no `tkinter`/display in the dev environment used);
   verify the theme picker and update flow manually before merging.
-- **2026-08-07 re-audit** — [PR #6](https://github.com/gerp93/KVG_Converter/pull/6) (draft):
+- **2026-08-07 re-audit** — [PR #6](https://github.com/kvgenius/KVG_Converter/pull/6) (draft):
   - [x] Statically re-verified PR #5's theming/updater wiring (theme keys
     resolve against `visual_assault_tkinter.THEMES`; `updater.py`'s calls
     match `kvg_updater`'s real API) — still not run against a real display,
@@ -393,17 +393,17 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
 ### KVGenius
 - [x] Removed the dead `flet_kvg_themes` import, added VisualAssault's
   `packages/flet` (pinned `@v0.2.0`), and wired `kvg_updater`'s bundle mode
-  in — see [PR #7](https://github.com/gerp93/KVGenius/pull/7). Also fixed
+  in — see [PR #7](https://github.com/kvgenius/KVGenius/pull/7). Also fixed
   a real bug found along the way: `ft.ColorScheme(background=...)` isn't
-  valid on flet 0.86.x (filed upstream: [VisualAssault#8](https://github.com/gerp93/VisualAssault/pull/8)),
+  valid on flet 0.86.x (filed upstream: [VisualAssault#8](https://github.com/kvgenius/VisualAssault/pull/8)),
   and added `release-flet.yml`'s missing `version_file` input (this repo).
 - [ ] **Still open**: verify the update-check against a real `flet build`
   output. Confirm `Path(sys.executable).resolve().parent` actually points
   at the bundle root, and that `_find_bundle_binary`'s per-platform lookup
   finds the right executable for the Flet version in use, before relying
   on this in production.
-- [x] Added `LICENSE` (AGPL-3.0) — see [PR #8](https://github.com/gerp93/KVGenius/pull/8), merged.
-- **2026-08-07 re-audit** — [PR #9](https://github.com/gerp93/KVGenius/pull/9) (draft):
+- [x] Added `LICENSE` (AGPL-3.0) — see [PR #8](https://github.com/kvgenius/KVGenius/pull/8), merged.
+- **2026-08-07 re-audit** — [PR #9](https://github.com/kvgenius/KVGenius/pull/9) (draft):
   - [x] Wired `kvg_dblocation` into `src/database/chat_history.py` (pinned
     `@main`, interim exception), reusing `core.CACHE_DIR`'s parent as the
     data directory. Added a Database Location section to the Settings tab
@@ -462,7 +462,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   - [x] **Fixed**: the Database Location Settings panel had no file-size
     display next to the path (standard added 2026-09-17) — wired `getDbInfo`
     into a new `sizeBytes` field, rendered via the app's `formatBytes()`
-    util. [PR #45](https://github.com/gerp93/KVGenius/pull/45) (draft),
+    util. [PR #45](https://github.com/kvgenius/KVGenius/pull/45) (draft),
     `npm run typecheck` verified clean.
   - [ ] **Needs a human decision**: logo & branding gap carries over from
     the Flet era, now against the new Electron surfaces — no
@@ -482,7 +482,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   `#0e7cff` focus blue) — it's styled, just not via VisualAssault. Decision
   needed: adopt VisualAssault, keep the hand-rolled palette deliberately, or
   formally mark theming out-of-scope like update-check.
-- [x] **2026-08-07 re-audit** — [PR #5](https://github.com/gerp93/KVGauge/pull/5) (draft):
+- [x] **2026-08-07 re-audit** — [PR #5](https://github.com/kvgenius/KVGauge/pull/5) (draft):
   licensing (AGPL-3.0, deps clean), release pipeline (`auto-release.yml` +
   `cut-release.yml` calling `release-streamdeck.yml`), and release notes
   were already compliant. `manifest.json`'s icon fields (CategoryIcon,
@@ -509,7 +509,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   blocker. DB location: confirmed MariaDB (server-side), standard doesn't
   apply. Found and fixed missing `TODO.md` and docs never mentioning
   KVG_Standards — see
-  [PR #3](https://github.com/gerp93/timeline-trivia/pull/3) (draft).
+  [PR #3](https://github.com/kvgenius/timeline-trivia/pull/3) (draft).
   Logo/branding gap noted in the matrix above but left as-is (low
   priority per web-app category, no fix implemented).
 - **2026-08-17 re-audit**: recent commit was a scroll/timer UI bugfix, no
@@ -517,9 +517,9 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   TODO.md/KVG_Standards pointer from PR #3 (merged, not draft) all still
   intact.
 - **2026-08-24 re-audit**: substantial new feature work landed —
-  [PR #5](https://github.com/gerp93/timeline-trivia/pull/5) (timelines/
+  [PR #5](https://github.com/kvgenius/timeline-trivia/pull/5) (timelines/
   eras/per-timeline categories) and
-  [PR #6](https://github.com/gerp93/timeline-trivia/pull/6) (deck-creation
+  [PR #6](https://github.com/kvgenius/timeline-trivia/pull/6) (deck-creation
   timeline prompt, `/decks` page override with a timeline column/filter,
   JSON import matched by era abbreviation), plus a `gameshell-framework`
   bump to v0.19.0 to pick up its new `DeckCreationHook` extension point.
@@ -546,7 +546,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   history, not a stray fork. gerp93 forked a standalone game and grew it
   into the first gameshell-framework consumer before the framework was
   later extracted out.
-- [x] **2026-08-07 audit** — [PR #14](https://github.com/gerp93/card-judge/pull/14)
+- [x] **2026-08-07 audit** — [PR #14](https://github.com/kvgenius/card-judge/pull/14)
   (draft, based on `f-framework-breakout`, the repo's actual default branch
   — `main` predates the in-flight framework migration in open PR #12). CI
   (`ci.yml` → `ci-go.yml@main`) compliant, no vestigial release-binary
@@ -566,9 +566,9 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   referenced externally; needs a human look.
 - **2026-08-17 re-audit**: `main` (`adca1ac...`) is still well behind
   `f-framework-breakout` (`ff356af...`, the branch that got the recent
-  `gameshell-framework` v0.18.0 bump) — [PR #12](https://github.com/gerp93/card-judge/pull/12)
+  `gameshell-framework` v0.18.0 bump) — [PR #12](https://github.com/kvgenius/card-judge/pull/12)
   (the framework-breakout → main merge) is still open, so is
-  [PR #14](https://github.com/gerp93/card-judge/pull/14) (draft, targets
+  [PR #14](https://github.com/kvgenius/card-judge/pull/14) (draft, targets
   `f-framework-breakout`, adds the `TODO.md`/KVG_Standards pointers from
   the 2026-08-07 audit) — that's why a fresh clone of `f-framework-breakout`
   today still shows no `TODO.md`: the fix exists, it's just sitting in an
@@ -598,7 +598,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   import in `src/main.go` — `go build ./...`/`go vet ./...` clean, and
   CI went green on the fix's own run (first successful run in this
   repo's history). Draft PR:
-  [card-judge #15](https://github.com/gerp93/card-judge/pull/15)
+  [card-judge #15](https://github.com/kvgenius/card-judge/pull/15)
   (`fix/remove-undefined-seed-dev-users` → `f-framework-breakout`). Once
   #15 merges, PR #12 (currently showing the same failure, since it's
   built off `f-framework-breakout`) should go green too.
@@ -606,7 +606,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   the standing "only re-check repos with recent activity" rule.
 
 ### gameshell-framework
-- [x] **2026-08-07 audit** — [PR #4](https://github.com/gerp93/gameshell-framework/pull/4)
+- [x] **2026-08-07 audit** — [PR #4](https://github.com/kvgenius/gameshell-framework/pull/4)
   (draft). Theming: vendored `colors.css` diffed against VisualAssault's
   actual latest tag (`v0.2.0`) — content-identical (only block order
   differs), not stale; the framework-native "Classic" section correctly
@@ -646,7 +646,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   attempt during startup creates an orphaned, permanently-broken window.
   See `db-location-versioning.md`'s expanded write-up and FileShuttle's
   REPO_SCOPE entry for the full mechanism.
-- [x] Fixed — [PR #1](https://github.com/gerp93/TrackDraft/pull/1) (draft):
+- [x] Fixed — [PR #1](https://github.com/kvgenius/TrackDraft/pull/1) (draft):
   added a `CLAUDE.md` "Standards" section (repo had zero docs mentioning
   KVG_Standards); added missing `TODO.md` and `VERSION_BUMP.md`.
 - [x] **Resolved 2026-08-15** ("fix/logo-relative-paths" PR): real assets
@@ -668,7 +668,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
     exactly.
   - [x] **Application menu gap (flagged 2026-09-13, confirmed still
     present)** — fixed in
-    [PR #9](https://github.com/gerp93/TrackDraft/pull/9) (draft): ported
+    [PR #9](https://github.com/kvgenius/TrackDraft/pull/9) (draft): ported
     RolePlaymate/Bracketeer/Sweeper's `setupApplicationMenu`/
     `attachContextMenu` pattern verbatim into a new `src/main/menu.ts`
     (View + Help only, macOS app-name menu, right-click context menu for
@@ -703,7 +703,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
 - First implementation attempt was a Next.js/Prisma web app, built before
   this repo (or TrackDraft) was known to the building session — caught and
   corrected before merge once the human clarified "similar to TrackDraft"
-  meant the actual `gerp93/TrackDraft` repo, not a generic reference. Worth
+  meant the actual `kvgenius/TrackDraft` repo, not a generic reference. Worth
   a mention here in case the git history looks like a hard pivot: it is one,
   intentionally.
 - [x] Compliant on: theming (VisualAssault CSS vendored & pinned `@v0.2.0`
@@ -744,7 +744,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   the meantime — but the packaged-binary icon and window/taskbar icon are
   still unset.
 - **2026-09-28 re-audit** (triggered by new commits since 2026-09-21: a
-  Hardpoint-embed CSP fix — allowing the new companion app gerp93/hArdpoInt
+  Hardpoint-embed CSP fix — allowing the new companion app kvgenius/hArdpoInt
   to iframe into RolePlaymate — and a substantial "group chat" feature with
   a DB migration making `scenarios` nullable-owner): re-verified the
   Electron menu (`setupApplicationMenu`/`attachContextMenu`) and the
@@ -756,7 +756,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
     display next to the path (standard added 2026-09-17, same gap found in
     KVGenius and Sweeper) — `dbLocation:get` now stats the file and returns
     `sizeBytes`; `Settings.tsx` displays it next to "Current File".
-    [PR #26](https://github.com/gerp93/RolePlaymate/pull/26) (draft),
+    [PR #26](https://github.com/kvgenius/RolePlaymate/pull/26) (draft),
     `tsc --noEmit` verified clean on both tsconfigs.
   - [ ] **Needs a human decision** (logo gap, unchanged, see above).
   - [ ] **Needs a human decision**: `electron-versioning.md` — still pinned
@@ -786,12 +786,12 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   half of that exception's reasoning no longer holds; worth a human
   revisiting whether Godot theming needs scoping now that a real repo has
   shipped visuals. Fixed the README's now-stale "placeholder shapes only"/
-  "no sprites" claims — [airport #3](https://github.com/gerp93/airport/pull/3)
+  "no sprites" claims — [airport #3](https://github.com/kvgenius/airport/pull/3)
   (draft, docs-only). Release/CI, update-check, LICENSE, TODO.md,
   VERSION_BUMP.md all re-confirmed intact.
 
 ### KVG_RGB
-- **Not previously tracked in this file** ([gerp93/KVG_RGB](https://github.com/gerp93/KVG_RGB))
+- **Not previously tracked in this file** ([kvgenius/KVG_RGB](https://github.com/kvgenius/KVG_RGB))
   — added to scope 2026-08-15 after the `app-standards` skill was found to
   mischaracterize it (see open question below). It's a real, separate app: an OpenRGB device controller
   (Python CLI + Flask web UI + Windows installer/exe), unrelated to
@@ -835,7 +835,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   - Update-check: `kvg_rgb/updater.py` now wraps `kvg-updater` (pinned
     `@main`, the standard interim exception).
   - Release/CI: `.github/workflows/auto-release.yml` and `cut-release.yml`
-    added, calling `gerp93/KVG_Standards/.github/workflows/release-python-gui.yml@main`
+    added, calling `kvgenius/KVG_Standards/.github/workflows/release-python-gui.yml@main`
     with `entry_point: kvg_rgb/gui.py`, `windowed: true` — same reusable
     workflow KVGrainy/KVGroove/KVG_Converter use.
   - `VERSION_BUMP.md` added.
@@ -856,7 +856,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   the standing "only re-check repos with recent activity" rule.
 
 ### radbot
-- **New repo, discovered 2026-08-17** ([gerp93/radbot](https://github.com/gerp93/radbot),
+- **New repo, discovered 2026-08-17** ([kvgenius/radbot](https://github.com/kvgenius/radbot),
   created 2026-08-13). Agentic control
   stack for a retrofitted Toymax RAD 1.0 robot — a Raspberry Pi + Pi Pico
   hardware project: Python control/deliberation code (Claude-driven
@@ -904,7 +904,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
   AI services like Ollama/Chatterbox/ComfyUI, GPU/CPU process monitoring)
   that exposes a loopback HTTP API so other apps can iframe-embed its UI.
   Ported out of a nested scaffold that originally lived inside
-  gerp93/RolePlaymate. Stack: Electron + Vite + React + TypeScript,
+  kvgenius/RolePlaymate. Stack: Electron + Vite + React + TypeScript,
   default branch `main`. Added to the scope matrix above as an Electron
   GUI app, same category as Sweeper/TrackDraft/RolePlaymate/FileShuttle/
   Bracketeer.
@@ -948,7 +948,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
     unreachable anywhere in the app; (b) `reload`/`forceReload`/
     `toggleDevTools` were not gated behind `!app.isPackaged` and would ship
     in production builds. Both fixed —
-    [PR #1](https://github.com/gerp93/hArdpoInt/pull/1) (draft, branch
+    [PR #1](https://github.com/kvgenius/hArdpoInt/pull/1) (draft, branch
     `audit/electron-menu-context-menu`), mirroring RolePlaymate's
     `setupApplicationMenu`/`attachContextMenu` reference. `npm run
     typecheck` verified clean.
@@ -959,7 +959,7 @@ logging, a startup watchdog + its own follow-up fix, and the Electron
     attempted here.
 
 ### Bracketeer
-- **Created 2026-09-13** at [gerp93/Bracketeer](https://github.com/gerp93/Bracketeer)
+- **Created 2026-09-13** at [kvgenius/Bracketeer](https://github.com/kvgenius/Bracketeer)
   (this doc recorded it as planned ahead of repo creation; now scaffolded
   and largely built). A Roth IRA conversion planner for households
   approaching or entering retirement — full year-by-year projection of a
@@ -1077,7 +1077,7 @@ specifically.
 
 ## Open questions (KVG_RGB)
 
-1. **Resolved 2026-08-15** — [KVG_Standards #8](https://github.com/gerp93/KVG_Standards/pull/8)
+1. **Resolved 2026-08-15** — [KVG_Standards #8](https://github.com/kvgenius/KVG_Standards/pull/8)
    corrected the `app-standards` skill's mischaracterization of KVG_RGB as
    a superseded theme dependency; it's now documented as the unrelated
    OpenRGB lighting-device controller it actually is.
@@ -1135,9 +1135,9 @@ specifically.
 ## Cloudflare Workers
 
 ### RecipeConnector
-- **Onboarded 2026-11-08** ([gerp93/RecipeConnector](https://github.com/gerp93/RecipeConnector), private, AGPL-3.0): an MCP
+- **Onboarded 2026-11-08** ([kvgenius/RecipeConnector](https://github.com/kvgenius/RecipeConnector), private, AGPL-3.0): an MCP
   server on a Cloudflare Worker (free plan) that lets Claude voice chat read, search and save recipes in the public
-  `gerp93/recipes` repo. First app on the new category, [`cloudflare-workers.md`](cloudflare-workers.md), with
+  `kvgenius/recipes` repo. First app on the new category, [`cloudflare-workers.md`](cloudflare-workers.md), with
   `deploy-cloudflare-worker.yml` and `templates/deploy-cloudflare-worker.yml`. Design added at the owner's request; still wants
   the owner's sign-off per `CLAUDE.md`'s "New tech stacks" process.
 - Applies: CI/deploy via the shared workflow, licensing (`LICENSE` added), `TODO.md`, docs state it follows KVG_Standards.
@@ -1148,7 +1148,7 @@ specifically.
 ## .NET / Avalonia desktop apps
 
 ### KVGuzzler
-- **New repo, 2026-10-18** ([gerp93/KVGuzzler](https://github.com/gerp93/KVGuzzler), created empty, public): a
+- **New repo, 2026-10-18** ([kvgenius/KVGuzzler](https://github.com/kvgenius/KVGuzzler), created empty, public): a
   cross-platform (Windows + Linux) PC power-consumption monitor and electricity-cost estimator, and the first app on the
   new Avalonia/.NET stack. The stack was designed and approved first, per `CLAUDE.md`'s "New tech stacks" process:
   [`dotnet-avalonia.md`](dotnet-avalonia.md), `release-avalonia.yml`, `ci-dotnet.yml`,
@@ -1170,12 +1170,12 @@ specifically.
   install"). Not an audit violation. Unverified until the first Windows release.
 
 ### Playtime-ROI
-- **New repo, 2026-11-15** ([gerp93/Playtime-ROI](https://github.com/gerp93/Playtime-ROI), public, AGPL-3.0): Electron app showing cost-per-hour for a Steam library. First-pass audit 2026-11-16: compliant on theming, licensing, update-check, menu, DB location, release CI and TODO/VERSION_BUMP; only gap is the missing `assets/logo.png` (documented in its `TODO.md`).
+- **New repo, 2026-11-15** ([kvgenius/Playtime-ROI](https://github.com/kvgenius/Playtime-ROI), public, AGPL-3.0): Electron app showing cost-per-hour for a Steam library. First-pass audit 2026-11-16: compliant on theming, licensing, update-check, menu, DB location, release CI and TODO/VERSION_BUMP; only gap is the missing `assets/logo.png` (documented in its `TODO.md`).
 
 ## Python desktop app with a headless script and a .deb
 
 ### SoSmartButNeverPunctual
-- **New repo, 2026-10-21** ([gerp93/SoSmartButNeverPunctual](https://github.com/gerp93/SoSmartButNeverPunctual), public,
+- **New repo, 2026-10-21** ([kvgenius/SoSmartButNeverPunctual](https://github.com/kvgenius/SoSmartButNeverPunctual), public,
   AGPL-3.0): keeps Samsung appliance clocks in sync through SmartThings. A Tkinter/PyInstaller desktop app
   (`release-python-gui.yml`, VisualAssault `v0.3.0`, `kvg_updater` pinned `@main`, logo/icons generated from
   `assets/logo.png`) over a standard-library-only headless script, `punctual.py`, which also runs on Linux
@@ -1190,7 +1190,7 @@ specifically.
 ## Debian-package tools
 
 ### Netwatch
-- **Added 2026-11-18** ([gerp93/Netwatch](https://github.com/gerp93/Netwatch), **private** by the owner's choice,
+- **Added 2026-11-18** ([kvgenius/Netwatch](https://github.com/kvgenius/Netwatch), **private** by the owner's choice,
   AGPL-3.0): per-minute connection checks (ping, DNS, TCP push-port, HTTPS) and a 2-hourly speed test, run by
   systemd timers as a `netwatch` user, plus a `netwatch-report` command. Shell scripts, no GUI, no pip dependencies.
 - Category: scripts + systemd + `.deb`, the system-package shape of [`deb-packaging.md`](deb-packaging.md)
@@ -1209,14 +1209,14 @@ specifically.
 ## Server infrastructure (no category yet)
 
 ### Holocron
-- **Added 2026-11-23** ([gerp93/Holocron](https://github.com/gerp93/Holocron), created 2026-11-17, AGPL-3.0): the rebuild
+- **Added 2026-11-23** ([kvgenius/Holocron](https://github.com/kvgenius/Holocron), created 2026-11-17, AGPL-3.0): the rebuild
   kit for the house server `holocron` (Debian 13): `bootstrap.sh`, systemd units, Samba config, Docker Compose for
   Immich / shared MariaDB / Uptime Kuma, `scripts/check.sh` drift check, and the `RESTORE.md` runbook. No app, no releases.
 - Category: **none yet**. No KVG_Standards category covers a server infrastructure/config repo (closest is Netwatch's
   scripts + systemd shape, minus the `.deb`), so it is audited against the all-repo rules only.
 - Applies: AGPL-3.0 `LICENSE`; secrets (the `.env.example` files hold placeholders only, and the real `.env` files are generated on the box
   with mode 0600; the repo had **no `.gitignore` at all**, and the standard lines are added in
-  [PR #14](https://github.com/gerp93/Holocron/pull/14), draft); `TODO.md`; README states it follows KVG_Standards (also #14);
+  [PR #14](https://github.com/kvgenius/Holocron/pull/14), draft); `TODO.md`; README states it follows KVG_Standards (also #14);
   repo-local `ci.yml` (bash -n, ShellCheck, testparm, systemd-analyze verify, heartbeat test, compose config).
 - N/A by design: theming, logo, update-check, installer, application menu, DB location, release notes, `VERSION_BUMP.md`,
   tests-at-release (no release workflow), 1.0 readiness (not versioned or released).
@@ -1229,20 +1229,20 @@ specifically.
 Re-audited the repos with default-branch commits since 2026-11-16 (plus newly created Holocron), mainly against this
 week's new rules (`secrets.md` `.gitignore` baseline, `test_command` at release). All PRs are drafts.
 
-- **ColorBookForge** — secrets `.gitignore` lines ([PR #3](https://github.com/gerp93/ColorBookForge/pull/3)). Otherwise compliant; no user-entered keys yet (a future backend key would need the Python `keyring` helper standardized here first).
-- **Holocron** — new; see its section above ([PR #14](https://github.com/gerp93/Holocron/pull/14)).
-- **KVGenius** — `test_command: node node_modules/ffmpeg-static/install.js && npm test` (529 tests; ffmpeg needed because the release installs with `--ignore-scripts`) and secrets `.gitignore` lines ([PR #184](https://github.com/gerp93/KVGenius/pull/184)). The 1.0 table's "No CI workflow found" is stale: `ci.yml` runs typecheck + `npm test`. Owner question: the app-generated loopback API token sits in plain text in `userData/app-config.json` (not 0600); `secrets.md` only covers user-entered keys.
-- **KVGuzzler** — secrets `.gitignore` lines; the known OpenEI/carbon key gap recorded in its `TODO.md` ([PR #198](https://github.com/gerp93/KVGuzzler/pull/198)). Its section here is stale ("Not yet scaffolded"): the repo is fully scaffolded and now also holds `server/` (Go), `web/`, `contract/` and the `shell/` Electron viewer, released by a local `release-viewer.yml` (`viewer-vX.Y.Z`) pending a tag-prefix option in `release-electron.yml`.
-- **Netwatch** — secrets `.gitignore` lines ([PR #4](https://github.com/gerp93/Netwatch/pull/4)). Open: `release-deb.yml` has no `test_command` input, so releases don't run `tests/run.sh` (shared-workflow change, needs owner approval); `/etc/netwatch.conf` is 0644 while `HEARTBEAT_URL` may carry a token (owner: 0640 vs. the README's documented "use a token you can expose").
-- **Sweeper** — secrets `.gitignore` lines and `test_command: npm test` (22 tests) ([PR #70](https://github.com/gerp93/Sweeper/pull/70)). Electron 28 still on deliberate hold.
-- **card-judge** — secrets `.gitignore` lines and a new `TODO.md` ([PR #18](https://github.com/gerp93/card-judge/pull/18)). **`main` is an upstream mirror again** (PR #17, synced to upstream v1.29.3+); the gameshell-framework port lives only on `f-framework-breakout` (PR #12, "DO NOT MERGE"). On `main` the theming/CI cells in the matrix don't hold (upstream palette, no `ci.yml`, upstream `release.yml`/`version_bump.sh`). Owner decision: do the standards apply to `main` or only to the framework branch?
-- **gameshell-deploy** — secrets `.gitignore` lines and `test_command` running `go vet`/`go test` on all packages but the Wails root (its `go:embed` needs a built frontend) ([PR #31](https://github.com/gerp93/gameshell-deploy/pull/31)). New `holocron` deploy target reviewed: names-only, compliant. Default branch is now `main`; references to `migration/control-plane-scripts` here are stale.
+- **ColorBookForge** — secrets `.gitignore` lines ([PR #3](https://github.com/kvgenius/ColorBookForge/pull/3)). Otherwise compliant; no user-entered keys yet (a future backend key would need the Python `keyring` helper standardized here first).
+- **Holocron** — new; see its section above ([PR #14](https://github.com/kvgenius/Holocron/pull/14)).
+- **KVGenius** — `test_command: node node_modules/ffmpeg-static/install.js && npm test` (529 tests; ffmpeg needed because the release installs with `--ignore-scripts`) and secrets `.gitignore` lines ([PR #184](https://github.com/kvgenius/KVGenius/pull/184)). The 1.0 table's "No CI workflow found" is stale: `ci.yml` runs typecheck + `npm test`. Owner question: the app-generated loopback API token sits in plain text in `userData/app-config.json` (not 0600); `secrets.md` only covers user-entered keys.
+- **KVGuzzler** — secrets `.gitignore` lines; the known OpenEI/carbon key gap recorded in its `TODO.md` ([PR #198](https://github.com/kvgenius/KVGuzzler/pull/198)). Its section here is stale ("Not yet scaffolded"): the repo is fully scaffolded and now also holds `server/` (Go), `web/`, `contract/` and the `shell/` Electron viewer, released by a local `release-viewer.yml` (`viewer-vX.Y.Z`) pending a tag-prefix option in `release-electron.yml`.
+- **Netwatch** — secrets `.gitignore` lines ([PR #4](https://github.com/kvgenius/Netwatch/pull/4)). Open: `release-deb.yml` has no `test_command` input, so releases don't run `tests/run.sh` (shared-workflow change, needs owner approval); `/etc/netwatch.conf` is 0644 while `HEARTBEAT_URL` may carry a token (owner: 0640 vs. the README's documented "use a token you can expose").
+- **Sweeper** — secrets `.gitignore` lines and `test_command: npm test` (22 tests) ([PR #70](https://github.com/kvgenius/Sweeper/pull/70)). Electron 28 still on deliberate hold.
+- **card-judge** — secrets `.gitignore` lines and a new `TODO.md` ([PR #18](https://github.com/kvgenius/card-judge/pull/18)). **`main` is an upstream mirror again** (PR #17, synced to upstream v1.29.3+); the gameshell-framework port lives only on `f-framework-breakout` (PR #12, "DO NOT MERGE"). On `main` the theming/CI cells in the matrix don't hold (upstream palette, no `ci.yml`, upstream `release.yml`/`version_bump.sh`). Owner decision: do the standards apply to `main` or only to the framework branch?
+- **gameshell-deploy** — secrets `.gitignore` lines and `test_command` running `go vet`/`go test` on all packages but the Wails root (its `go:embed` needs a built frontend) ([PR #31](https://github.com/kvgenius/gameshell-deploy/pull/31)). New `holocron` deploy target reviewed: names-only, compliant. Default branch is now `main`; references to `migration/control-plane-scripts` here are stale.
 - **"Automatically delete head branches"** — still not checked: this run also had no `gh` access to repo settings (see the tooling note at the top).
 
 ## Go services shipped as a .deb
 
 ### kvg-mcp-gateway
-- **Added 2026-11-28** ([gerp93/kvg-mcp-gateway](https://github.com/gerp93/kvg-mcp-gateway), AGPL-3.0): the Holocron's remote MCP
+- **Added 2026-11-28** ([kvgenius/kvg-mcp-gateway](https://github.com/kvgenius/kvg-mcp-gateway), AGPL-3.0): the Holocron's remote MCP
   gateway, so Claude on the owner's phone can reach the house server's apps (Holocron status, KVGuzzler, game
   health, and File Shuttle's own MCP server as a passthrough) through one door. Go, one static binary.
 - Category: Go service `.deb` ([`go-service-deb.md`](go-service-deb.md), first consumer of `release-go-deb.yml`),

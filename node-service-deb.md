@@ -5,7 +5,7 @@ and, optionally, on Windows) ships as **one self-contained program**, packed as 
 the app's other release builds. The install is `sudo apt install ./app-server_1.2.3_amd64.deb`; there is no Node to
 install first and no Docker. The workflow is
 [`.github/workflows/release-node-deb.yml`](.github/workflows/release-node-deb.yml). First consumer, to be wired:
-[FileShuttle](https://github.com/gerp93/FileShuttle)'s hub/worker server. This is the "new tech stack" design for
+[FileShuttle](https://github.com/kvgenius/FileShuttle)'s hub/worker server. This is the "new tech stack" design for
 that category, approved 2026-11-27; it extends [`deb-packaging.md`](deb-packaging.md) (read that first; the shapes
 and rules not repeated here are the same) rather than replacing it.
 
@@ -114,7 +114,7 @@ unchanged between releases, as in `deb-packaging.md`, or an unattended upgrade s
 ```yaml
   node-deb:
     needs: release          # the GitHub Release already exists by then
-    uses: gerp93/KVG_Standards/.github/workflows/release-node-deb.yml@main
+    uses: kvgenius/KVG_Standards/.github/workflows/release-node-deb.yml@main
     with:
       version: ${{ needs.version.outputs.new_tag }}    # cut-release.yml: needs.tag.outputs.version
       package_name: fileshuttle-server
@@ -140,7 +140,7 @@ the runner (and the Windows program built and checked) on every PR, and a packag
 
 ```yaml
   node-deb:
-    uses: gerp93/KVG_Standards/.github/workflows/release-node-deb.yml@main
+    uses: kvgenius/KVG_Standards/.github/workflows/release-node-deb.yml@main
     with:
       version: v0.0.0
       package_name: fileshuttle-server

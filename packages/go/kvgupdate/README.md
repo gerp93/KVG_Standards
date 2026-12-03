@@ -37,7 +37,7 @@ go get github.com/gerp93/KVG_Standards/packages/go/kvgupdate@v0.3.0
 import "github.com/gerp93/KVG_Standards/packages/go/kvgupdate"
 
 const (
-    githubRepo     = "gerp93/gameshell-deploy"
+    githubRepo     = "kvgenius/gameshell-deploy"
     appName        = "gameshell-deploy-gui"
     currentVersion = "1.2.3" // however this app tracks its own build version
 )

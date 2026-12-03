@@ -13,8 +13,8 @@ on:
 
 jobs:
   ci:
-    uses: gerp93/KVG_Standards/.github/workflows/ci-python.yml@main
+    uses: kvgenius/KVG_Standards/.github/workflows/ci-python.yml@main
     # with:
     #   project_dir: .             # only if pyproject.toml isn't at the repo root
     #   python_version: '3.11'
-    #   os: windows-latest         # if the project must also be tested on Windows
+    #   os: windows-latest         # if the project must also be tested on Windows (GitHub-hosted labels only: ubuntu-*, windows-*, macos-*; self-hosted is refused)

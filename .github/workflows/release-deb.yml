@@ -21,7 +21,7 @@ name: Release (Debian package)
 #
 #   deb:
 #     needs: release
-#     uses: gerp93/KVG_Standards/.github/workflows/release-deb.yml@main
+#     uses: kvgenius/KVG_Standards/.github/workflows/release-deb.yml@main
 #     with:
 #       version: ${{ needs.version.outputs.new_tag }}
 #       package_name: myapp

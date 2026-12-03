@@ -163,10 +163,10 @@ wire it into the consumer).
 
 ```
 # Python — requirements.txt, wrong:
-kvg-dblocation @ git+https://github.com/gerp93/KVG_Standards.git@main#subdirectory=packages/python/kvg_dblocation
+kvg-dblocation @ git+https://github.com/kvgenius/KVG_Standards.git@main#subdirectory=packages/python/kvg_dblocation
 
 # Python — right:
-kvg-dblocation @ git+https://github.com/gerp93/KVG_Standards.git@v0.3.0#subdirectory=packages/python/kvg_dblocation
+kvg-dblocation @ git+https://github.com/kvgenius/KVG_Standards.git@v0.3.0#subdirectory=packages/python/kvg_dblocation
 ```
 
 **Current interim exception**, same as `update-check-versioning.md`:

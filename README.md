@@ -1,6 +1,6 @@
 # KVG_Standards
 
-Source of truth for how gerp93 app repos build, release, and theme
+Source of truth for how kvgenius app repos build, release, and theme
 themselves — so that "the standard" lives in one place and repos pull from
 it, instead of each repo growing its own copy that quietly drifts.
 
@@ -11,7 +11,7 @@ active app repo, plus historical per-repo audit findings.
 
 - **`.github/workflows/`** — reusable (`workflow_call`) build+release
   workflows. Repos don't copy these; they call them by tag
-  (`uses: gerp93/KVG_Standards/.github/workflows/<name>.yml@main`).
+  (`uses: kvgenius/KVG_Standards/.github/workflows/<name>.yml@main`).
 - **`templates/`** — small per-repo entry-point workflows that *do* get
   copied in (GitHub requires `workflow_dispatch` triggers to live in the
   calling repo — see comments in each template for why). These are
@@ -25,12 +25,12 @@ active app repo, plus historical per-repo audit findings.
 Godot game repos are a distinct category from the desktop-GUI-app stacks
 below — release/CI and update-check are covered, theming and icon
 generation are not yet. See [`game-repos.md`](game-repos.md) for the full
-breakdown. Reference: [gerp93/airport](https://github.com/gerp93/airport).
+breakdown. Reference: [kvgenius/airport](https://github.com/kvgenius/airport).
 
 ## Static sites (directory engine)
 
 Websites generated from data, built with the private
-[`directory-engine`](https://github.com/gerp93/directory-engine) Go generator, are a
+[`directory-engine`](https://github.com/kvgenius/directory-engine) Go generator, are a
 category of their own: an engine repo plus one thin repo per niche site. See
 [`static-sites.md`](static-sites.md) for the rules, including the per-niche theming
 decision and the not-yet-standardized build/publish step.
@@ -40,7 +40,7 @@ decision and the not-yet-standardized build/publish step.
 A Worker that deploys with wrangler (for example an MCP server for Claude) is a category
 of its own: no release artifact, merging to `main` is the release. See
 [`cloudflare-workers.md`](cloudflare-workers.md) for what lives where (secrets stay in
-Cloudflare) and the pipeline. Reference: [gerp93/RecipeConnector](https://github.com/gerp93/RecipeConnector).
+Cloudflare) and the pipeline. Reference: [kvgenius/RecipeConnector](https://github.com/kvgenius/RecipeConnector).
 
 ## .NET / Avalonia desktop apps
 
@@ -48,11 +48,11 @@ C# desktop apps built on Avalonia (Windows + Linux) are a category of their own:
 self-updating through Velopack, themed with VisualAssault's Avalonia package, with a shared
 SQLite-location helper. See [`dotnet-avalonia.md`](dotnet-avalonia.md) for the rules and
 `release-avalonia.yml` / `ci-dotnet.yml` below. First consumer:
-[gerp93/KVGuzzler](https://github.com/gerp93/KVGuzzler).
+[kvgenius/KVGuzzler](https://github.com/kvgenius/KVGuzzler).
 
 ## Theming
 
-Theme source of truth is [VisualAssault](https://github.com/gerp93/VisualAssault)
+Theme source of truth is [VisualAssault](https://github.com/kvgenius/VisualAssault)
 (CSS, Tkinter, Flet, Angular, and Avalonia packages, deterministically generated from
 `themes/THEMES.md`). Consumers must pin to a released tag
 (`@vX.Y.Z`), never `@main` — see `themes-versioning.md`.
@@ -110,10 +110,11 @@ sets the rules for the one internet-facing service allowed on a box, its remote 
 An app that runs on the Holocron (the house server) is deployed from GitHub Actions by the reusable
 [`deploy-holocron.yml`](.github/workflows/deploy-holocron.yml), through **one self-hosted runner on the box**
 (label `holocron`) that connects outward only: no SSH from GitHub, no inbound port. Three types: `deb`, `docker`,
-`script`. Only the deploy job runs on the box, only for pushes to the default branch or `v*` tags, releases and manual
-runs on the repo itself (never for pull requests or forks), and it can use just two root helpers. It health-checks and
+`script`. Only the deploy job runs on the box, in the protected environment `holocron`, only for a push to the default branch
+(or a `workflow_run` of a successful push run on it) on the repo itself (never for pull requests, forks, tags, releases
+or manual runs), and it can use just three allowlisted root helpers (no docker access for the runner). It health-checks and
 fails loudly. See [`holocron-deploy.md`](holocron-deploy.md) for the contract with the box, the security rules, the
-inputs and caller examples. The runner is registered once at org level after the repos move into the org.
+inputs and caller examples. The runner is registered once at org level (`kvgenius`, runner group `holocron`).
 
 ## Holocron auto-install (superseded)
 
@@ -164,9 +165,9 @@ full of items that don't apply to a single-window, non-document app) with an
 explicit template keeping only View (dev tools gated behind
 `!app.isPackaged`, zoom, fullscreen) and Help (repo link, issues link,
 version) — plus a right-click context menu so dropping the Edit menu doesn't
-lose Cut/Copy/Paste/Select All. [gerp93/RolePlaymate](https://github.com/gerp93/RolePlaymate)
+lose Cut/Copy/Paste/Select All. [kvgenius/RolePlaymate](https://github.com/kvgenius/RolePlaymate)
 (`src/main/main.ts`) is the reference implementation;
-[gerp93/Bracketeer](https://github.com/gerp93/Bracketeer) (`src/main/menu.ts`)
+[kvgenius/Bracketeer](https://github.com/kvgenius/Bracketeer) (`src/main/menu.ts`)
 is a smaller second example. See `electron-menu.md`.
 
 ## Logo & branding
@@ -223,7 +224,7 @@ evaluation results are in `REPO_SCOPE.md`.
 | `release-deb.yml` | A `.deb` for a standard-library-only Python app, or for a scripts-and-systemd package (file map, conffiles, maintainer scripts), built from the same files, commit and tag as its other release builds (add after the build job, or straight after the tag job in a package-only repo); see [`deb-packaging.md`](deb-packaging.md) | SoSmartButNeverPunctual, Netwatch |
 | `release-node-deb.yml` | A headless Node service as one self-contained program (Node SEA, own runtime) in an `amd64` `.deb` with systemd units, plus an optional Windows `.exe` zip, built from the app's own bundle, same commit and tag as its other release builds; see [`node-service-deb.md`](node-service-deb.md) | FileShuttle (hub/worker server; to be wired) |
 | `release-go-deb.yml` | A headless Go service as one static binary in an `amd64` `.deb` with its systemd unit, conffiles and maintainer scripts, version baked in with `-ldflags -X`, tests run first, install/remove/purge smoke test; see [`go-service-deb.md`](go-service-deb.md) | kvg-mcp-gateway |
-| `deploy-holocron.yml` | Deploys an app onto the Holocron from GitHub Actions through the one self-hosted runner (`runs-on: [self-hosted, holocron]`, outward connection only): `type` `deb`, `docker` or `script`, build job on GitHub-hosted, deploy job on the box through two allowlisted root helpers, per-app concurrency, health check that fails the job; refuses pull requests and forks; see [`holocron-deploy.md`](holocron-deploy.md) | none yet |
+| `deploy-holocron.yml` | Deploys an app onto the Holocron from GitHub Actions through the one self-hosted runner (`runs-on: [self-hosted, holocron]`, outward connection only): `type` `deb`, `docker` or `script`, build job on GitHub-hosted, deploy job on the box through three allowlisted root helpers, never docker as the runner, per-app concurrency, health check that fails the job; runs only for a push to the default branch, in environment `holocron`; see [`holocron-deploy.md`](holocron-deploy.md) | none yet |
 | `release-holocron-manifest.yml` | **Superseded** by `deploy-holocron.yml`. Opt-in step after a deb job: attaches `<deb>.sha256` and `holocron.json` (package, version, sha256, loopback health check, units, snapshot paths) to the release, so the Holocron's updater can install it; see [`holocron-auto-install.md`](holocron-auto-install.md) | none yet |
 | `release-go-gui.yml` | Wails (Go) desktop apps; optional `test_command`; optional `platforms` (default `windows,linux,macos`) to skip a platform, e.g. `windows,linux` | gameshell-deploy (gui/) |
 | `release-electron.yml` | Electron desktop apps; `app_dir` for an app in a subfolder, `skip_release_notes` when sharing a release with a plugin, optional `test_command` | sweeper, Shipwatch (app/) |
@@ -236,14 +237,14 @@ evaluation results are in `REPO_SCOPE.md`.
 | `release-claude-plugin.yml` | Claude Code plugins and mods (no build artifact; validate, test, release with install commands) | Shipwatch |
 | `ci-claude-plugin.yml` | Claude Code plugin validate+test gate | Shipwatch |
 | `release-python-mcp.yml` | uv Python packages with no GUI (MCP servers, CLIs): lint, test, `uv build`, wheel+sdist release; see [`python-mcp-servers.md`](python-mcp-servers.md) | ColorBookForge |
-| `ci-python.yml` | uv Python lint (ruff) + pytest gate | ColorBookForge |
+| `ci-python.yml` | uv Python lint (ruff) + pytest gate; the `os` input accepts GitHub-hosted labels only (`self-hosted` is refused) | ColorBookForge |
 | `deploy-cloudflare-worker.yml` | Cloudflare Worker: typecheck+test on PRs, then `wrangler deploy` on push to `main` (no release artifact) | RecipeConnector |
 
 Claude Code plugins and mods have their own category: see [`claude-plugins.md`](claude-plugins.md).
 
 There's no `release-go-binary.yml`/similar for plain CLI-only Go apps in
 this catalog on purpose: `card-judge` and `timeline-trivia` are Go *web
-apps* deployed by [gameshell-deploy](https://github.com/gerp93/gameshell-deploy)
+apps* deployed by [gameshell-deploy](https://github.com/kvgenius/gameshell-deploy)
 via DigitalOcean App Platform's own GitHub integration (it builds their
 `Dockerfile` directly on push) — they have no GitHub-Release-binary release
 step at all, just the CI gate above. `gameshell-framework` is a Go

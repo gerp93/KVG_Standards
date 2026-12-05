@@ -640,6 +640,13 @@ Source of truth: [`secrets.md`](https://github.com/kvgenius/KVG_Standards/blob/m
   plain-text `carbon.json`; TrackDraft and playtime-roi lack the Linux `basic_text` check; Sweeper's and
   TrackDraft's `.gitignore` omit `.env`/key files. See `secrets.md`.
 
+## Fork PR workflow approval
+
+Source of truth: [`fork-pr-approval.md`](https://github.com/kvgenius/KVG_Standards/blob/main/fork-pr-approval.md).
+
+- The org and every public repo require approval for fork pull request workflows from **all external contributors** (`all_external_contributors`). Private repos can't be set (GitHub returns 422), so skip them.
+- Audit: `gh api /repos/kvgenius/<repo>/actions/permissions/fork-pr-contributor-approval --jq .approval_policy` must print `all_external_contributors`. Never loosen it.
+
 ## Per-repo TODO.md
 
 Every active app repo gets a `TODO.md` at its root (copy

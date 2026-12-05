@@ -158,6 +158,10 @@ Secrets never go in the repo or its history; tracked config holds only their nam
 enters in an app are stored encrypted with the OS secret store, in a file of their own and never in
 the relocatable SQLite database, and are write-only in the UI. See [`secrets.md`](secrets.md).
 
+## Fork pull request workflows
+
+Every repo and the organization requires approval before workflows run for fork pull requests from all external contributors. Private repos can't be set (GitHub rejects it). See [`fork-pr-approval.md`](fork-pr-approval.md).
+
 ## Electron application menu
 
 Electron apps replace the noisy default menu bar (File/Edit/View/Window/Help,
